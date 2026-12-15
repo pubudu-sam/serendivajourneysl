@@ -10,10 +10,13 @@ features:
   - Comfortable passenger seats
   - Large luggage space (depending on seating arrangement)
 suitableFor: Family tours and group travel
+priceTransfer: null
+priceDay: null
 photo: ../../assets/images/vehicles/toyota-hiace-side.jpg
 gallery:
   - ../../assets/images/vehicles/toyota-hiace-side.jpg
   - ../../assets/images/vehicles/toyota-hiace-front.jpg
+  - ../../assets/images/uploads/pasted-image-1797361210024.png
 order: 3
 published: true
 ---
