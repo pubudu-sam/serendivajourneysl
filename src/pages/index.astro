@@ -120,7 +120,7 @@ const vehicles = (await getCollection('vehicles', ({ data }) => data.published))
         {vehicles.map((v) => (
           <li data-reveal>
             <Icon name="car" />
-            <span><strong>{v.data.name}</strong><br /><span class="muted">Up to {v.data.passengers} passengers</span></span>
+            <span><strong>{v.data.name}</strong><br /><span class="muted">{v.data.type} · up to {v.data.maxPassengers} incl. driver</span></span>
           </li>
         ))}
       </ul>

@@ -71,21 +71,24 @@ collections:
       - { name: body, label: Introduction, widget: markdown }
 
   - name: vehicles
-    label: Vehicle categories
-    label_singular: Vehicle category
+    label: Vehicles
+    label_singular: Vehicle
     folder: src/content/vehicles
     create: true
     slug: "{{slug}}"
-    summary: "{{name}} · up to {{passengers}} passengers"
+    summary: "{{name}} · {{type}} · up to {{maxPassengers}}"
     fields:
-      - { name: name, label: Category name, widget: string }
-      - { name: passengers, label: Maximum passengers, widget: number, value_type: int, min: 1 }
-      - { name: luggage, label: Luggage, widget: string, hint: "e.g. 6 large bags" }
+      - { name: name, label: Vehicle name, widget: string, hint: "e.g. Nissan Dayz" }
+      - { name: type, label: Vehicle type, widget: string, hint: "e.g. Compact / economy car" }
+      - { name: seats, label: Seating capacity (as shown), widget: string, hint: "e.g. 4 passengers (including driver)" }
+      - { name: maxPassengers, label: Maximum passengers including driver, widget: number, value_type: int, min: 1 }
+      - { name: luggage, label: Luggage, widget: string, required: false }
       - { name: features, label: Features, widget: list, field: { name: item, label: Feature, widget: string } }
-      - { name: vehicles, label: Vehicles in this category, widget: list, field: { name: item, label: Vehicle, widget: string } }
+      - { name: suitableFor, label: Suitable for, widget: string, required: false }
       - { name: priceTransfer, label: Price per airport transfer (USD), widget: number, value_type: int, required: false }
       - { name: priceDay, label: Price per day with driver (USD), widget: number, value_type: int, required: false }
-      - { name: photo, label: Photo, widget: image }
+      - { name: photo, label: Main photo, widget: image }
+      - { name: gallery, label: Photos (first is shown first), widget: list, required: false, field: { name: image, label: Photo, widget: image } }
       - { name: order, label: Display order, widget: number, value_type: int, default: 0 }
       - { name: published, label: Published, widget: boolean, default: true }
 

@@ -62,7 +62,7 @@ const cfg = {
             <div class="field"><label for="f-vehicle">Vehicle</label>
               <select class="select" id="f-vehicle" name="vehicle">
                 <option value="">Not sure yet</option>
-                {vehicles.map((v) => <optgroup label={v.data.name}>{v.data.vehicles.map((x) => <option value={`${x} (${v.data.name})`}>{x}</option>)}</optgroup>)}
+                {vehicles.map((v) => <option value={`${v.data.name} (${v.data.type})`}>{v.data.name} – {v.data.type}</option>)}
               </select>
             </div>
           </div>

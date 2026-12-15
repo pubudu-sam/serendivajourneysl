@@ -34,6 +34,7 @@
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 96px; }
 body { margin: 0; font-family: var(--font-body); font-size: 17px; line-height: 1.7; color: var(--text); background: var(--white); -webkit-font-smoothing: antialiased; }
 img, svg, video { max-width: 100%; display: block; }
+[hidden] { display: none !important; }
 a { color: var(--green); text-underline-offset: 3px; }
 a:hover { color: var(--gold-text); }
 h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 500; line-height: 1.1; margin: 0 0 0.5em; color: var(--text); }

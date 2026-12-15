@@ -33,27 +33,39 @@ const faqs = [
       <div class="center step2">
         <span class="eyebrow">Step 2</span>
         <h2 class="h-step">Choose your vehicle</h2>
+        <p class="lead">Every vehicle comes with a driver. Choose the one that suits your group.</p>
       </div>
-      <div class="grid grid--4 vehicles" data-reveal-group>
+      <div class="grid grid--3 vehicles" data-reveal-group>
         {vehicles.map((v) => {
           const d = v.data;
+          const photos = d.gallery.length ? d.gallery : [d.photo];
           return (
-            <article class="vcard" data-category={d.name} data-reveal>
-              <div class="vcard__media"><Image src={d.photo} alt={`${d.name} vehicle`} width={800} height={500} /></div>
+            <article class="vcard" data-vehicle-card={d.name} data-reveal>
+              <div class="vcard__media">
+                {photos.map((img, i) => (
+                  <Image src={img} alt={`${d.name}, ${i === 0 ? 'side' : 'front'} view`} width={900} height={600} class="vcard__photo" data-photo={i} hidden={i !== 0} />
+                ))}
+                {photos.length > 1 && (
+                  <div class="vcard__views" role="group" aria-label={`${d.name} photos`}>
+                    {photos.map((_, i) => (
+                      <button type="button" class="vview" aria-pressed={i === 0 ? 'true' : 'false'} data-view={i}>{i === 0 ? 'Side' : 'Front'}</button>
+                    ))}
+                  </div>
+                )}
+              </div>
               <div class="vcard__body">
+                <p class="vcard__type">{d.type}</p>
                 <h3>{d.name}</h3>
-                <p class="vcard__cap"><span><Icon name="users" />Up to {d.passengers}</span><span><Icon name="bag" />{d.luggage}</span></p>
+                <p class="vcard__cap"><span><Icon name="users" />{d.seats}</span>{d.luggage && <span><Icon name="bag" />{d.luggage}</span>}</p>
                 <ul class="ticks">{d.features.map((f) => <li>{f}</li>)}</ul>
+                {d.suitableFor && <p class="vcard__suits"><strong>Suitable for:</strong> {d.suitableFor}</p>}
                 <p class="vcard__price">
                   <span data-price-airport hidden>{formatPrice(d.priceTransfer, '')}{d.priceTransfer ? <span class="per"> per airport transfer</span> : null}</span>
                   <span data-price-journey>{formatPrice(d.priceDay, '')}{d.priceDay ? <span class="per"> per day, with driver</span> : null}</span>
                 </p>
-                <p class="vcard__label">Choose a vehicle</p>
-                <div class="vcard__options">
-                  {d.vehicles.map((name) => (
-                    <button type="button" class="vopt" aria-pressed="false" data-vehicle={name} data-cat={d.name}>{name}</button>
-                  ))}
-                </div>
+                <button type="button" class="vselect" aria-pressed="false" data-vehicle={d.name} data-cat={d.type}>
+                  <span class="vselect__off">Select this vehicle</span><span class="vselect__on"><Icon name="check" />Selected</span>
+                </button>
               </div>
             </article>
           );
@@ -97,8 +109,19 @@ const faqs = [
 
   .vcard { background: var(--white); border: 2px solid var(--line); border-radius: var(--radius); display: flex; flex-direction: column; overflow: hidden; transition: border-color 250ms, transform 250ms var(--ease-out), box-shadow 250ms; }
   .vcard.is-selected { border-color: var(--gold); transform: scale(1.02); box-shadow: var(--shadow); }
-  .vcard__media { aspect-ratio: 16 / 10; background: var(--cream); }
-  .vcard__media :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .vcard__media { position: relative; aspect-ratio: 3 / 2; background: var(--cream); overflow: hidden; }
+  .vcard__media :global(.vcard__photo) { width: 100%; height: 100%; object-fit: cover; transition: transform 600ms var(--ease-out); }
+  .vcard:hover .vcard__media :global(.vcard__photo) { transform: scale(1.04); }
+  .vcard__views { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 6px; }
+  .vview { min-height: 34px; padding: 6px 12px; border: 0; border-radius: 999px; background: rgba(255,255,255,0.88); color: var(--green); font: 700 12px var(--font-body); cursor: pointer; }
+  .vview[aria-pressed='true'] { background: var(--green); color: var(--white); }
+  .vcard__type { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-text); }
+  .vcard__suits { margin: 0; font-size: 14px; color: var(--body); background: var(--cream); padding: 10px 12px; border-radius: 2px; }
+  .vselect { margin-top: 4px; min-height: 48px; width: 100%; border: 1px solid var(--green); background: var(--white); color: var(--green); font: 700 15px var(--font-body); cursor: pointer; border-radius: 2px; transition: background-color 200ms, color 200ms; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .vselect:hover { background: var(--cream); }
+  .vselect[aria-pressed='true'] { background: var(--green); color: var(--white); }
+  .vselect__on, .vselect[aria-pressed='true'] .vselect__off { display: none; }
+  .vselect[aria-pressed='true'] .vselect__on { display: inline-flex; align-items: center; gap: 8px; }
   .vcard__body { padding: 24px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
   .vcard__body h3 { margin: 0; }
   .vcard__cap { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--muted); margin: 0; }
@@ -107,10 +130,6 @@ const faqs = [
   .vcard .ticks { flex: 1; align-content: start; }
   .vcard__price { margin: 4px 0 0; font-size: 22px; font-weight: 700; color: var(--green); }
   .vcard__price .per { font-size: 14px; font-weight: 400; color: var(--muted); }
-  .vcard__label { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-  .vcard__options { display: flex; flex-wrap: wrap; gap: 8px; }
-  .vopt { min-height: 44px; padding: 10px 14px; border: 1px solid var(--green); background: var(--white); color: var(--green); font: 500 14px var(--font-body); cursor: pointer; border-radius: 2px; transition: background-color 200ms, color 200ms; }
-  .vopt[aria-pressed='true'] { background: var(--green); color: var(--white); }
   @media (prefers-reduced-motion: no-preference) { [data-price-airport], [data-price-journey] { animation: fade 250ms ease; } }
   @keyframes fade { from { opacity: 0; } }
 
@@ -142,8 +161,8 @@ const faqs = [
     document.querySelectorAll('[data-trip]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.trip === state.trip)));
     document.querySelectorAll('[data-price-airport]').forEach((el) => (el.hidden = state.trip !== 'airport'));
     document.querySelectorAll('[data-price-journey]').forEach((el) => (el.hidden = state.trip !== 'journey'));
-    document.querySelectorAll('.vopt').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vehicle === state.vehicle && b.dataset.cat === state.cat)));
-    document.querySelectorAll('.vcard').forEach((c) => c.classList.toggle('is-selected', c.dataset.category === state.cat));
+    document.querySelectorAll('.vselect').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vehicle === state.vehicle)));
+    document.querySelectorAll('.vcard').forEach((c) => c.classList.toggle('is-selected', c.dataset.vehicleCard === state.vehicle));
     const text = state.vehicle ? `${state.vehicle} (${state.cat}) · ${tripLabel()}` : `No vehicle selected yet · ${tripLabel()}`;
     document.querySelector('[data-summary-text]').textContent = text;
     const q = new URLSearchParams({ trip: state.trip });
@@ -157,9 +176,18 @@ const faqs = [
     document.querySelector('[data-wa]').href = `https://wa.me/${number}?text=${encodeURIComponent(msg)}`;
   }
   document.querySelectorAll('[data-trip]').forEach((b) => b.addEventListener('click', () => { state.trip = b.dataset.trip; render(); }));
-  document.querySelectorAll('.vopt').forEach((b) => b.addEventListener('click', () => {
-    state.vehicle = b.dataset.vehicle; state.cat = b.dataset.cat; render();
+  document.querySelectorAll('.vselect').forEach((b) => b.addEventListener('click', () => {
+    const same = state.vehicle === b.dataset.vehicle;
+    state.vehicle = same ? '' : b.dataset.vehicle; state.cat = same ? '' : b.dataset.cat; render();
     const s = document.querySelector('[data-summary]'); s.classList.add('bump'); setTimeout(() => s.classList.remove('bump'), 300);
   }));
+  // Side / front photo switch on each card
+  document.querySelectorAll('.vcard').forEach((card) => {
+    card.querySelectorAll('.vview').forEach((btn) => btn.addEventListener('click', () => {
+      card.querySelectorAll('[data-photo]').forEach((img) => (img.hidden = img.dataset.photo !== btn.dataset.view));
+      card.querySelectorAll('.vview').forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
+    }));
+  });
+  if (params.get('vehicle')) { state.vehicle = params.get('vehicle'); state.cat = params.get('category') || ''; }
   render();
 </script>
