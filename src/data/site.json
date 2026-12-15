@@ -12,7 +12,7 @@
   "instagram": "",
   "facebook": "",
   "tripadvisor": "",
-  "formEndpoint": "",
+  "formEndpoint": "https://script.google.com/macros/s/AKfycbzAgulrEXW9ZrX4EfAB2LE5ydVgJQTrcxEzuMQBdLip5147qoVre5fQCES-tIYzAOJ80g/exec",
   "turnstileSiteKey": "",
   "cloudflareAnalyticsToken": "",
   "previewBanner": true
