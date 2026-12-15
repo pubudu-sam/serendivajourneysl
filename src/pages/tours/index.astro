@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import TourCard from '../../components/TourCard.astro';
+import CustomTourCard from '../../components/CustomTourCard.astro';
 import { destinationNames } from '../../lib/site';
 import hero from '../../assets/images/tours/ella-3.svg';
 
@@ -31,14 +32,15 @@ const durations = [
           {durations.map((d) => <button class="chip" type="button" aria-pressed="false" data-filter="dur" data-value={d.test}>{d.label}</button>)}
         </div>
       </div>
-      <p class="result-count muted" aria-live="polite" data-count>{tours.length} tours</p>
+      <p class="result-count muted" aria-live="polite"><span data-count>{tours.length} tours</span> · or <a href="/tours/custom/">create your own</a></p>
       <div class="grid grid--3" data-tour-grid data-reveal-group>
         {tours.map((t) => <TourCard tour={t} />)}
+        <CustomTourCard />
       </div>
       <div class="empty" data-empty hidden>
         <h3>No tours match those filters</h3>
         <p>Tell us what you're looking for and we'll create a tour for you.</p>
-        <a class="btn btn--green" href="/contact/">Ask for a custom tour <span class="arrow">→</span></a>
+        <a class="btn btn--green" href="/tours/custom/">Create your own tour <span class="arrow">→</span></a>
       </div>
     </div>
   </section>

@@ -6,7 +6,7 @@ import { site, whatsappLink, mailtoLink, telLink, greeting } from '../lib/site';
 
 const tours = (await getCollection('tours', ({ data }) => data.published)).sort((a, b) => a.data.order - b.data.order);
 const vehicles = (await getCollection('vehicles', ({ data }) => data.published)).sort((a, b) => a.data.order - b.data.order);
-const services = ['Private tour guide', 'Complete Sri Lanka tour', 'Airport transfer only', 'Custom trip'];
+const services = ['Private tour guide', 'Complete Sri Lanka tour', 'Airport transfer only', 'Tailor-made tour'];
 const sources = ['Google', 'Instagram', 'Facebook', 'TripAdvisor', 'Friend or family', 'Other'];
 const cfg = {
   endpoint: site.formEndpoint,
@@ -187,6 +187,10 @@ const cfg = {
     el.value = value;
   };
   setVal('tour', q.get('tour'));
+  setVal('message', q.get('message'));
+  setVal('startDate', q.get('start'));
+  setVal('adults', q.get('adults'));
+  setVal('children', q.get('children'));
   if (q.get('trip') === 'airport') setVal('tripType', 'Airport transfer only');
   if (q.get('trip') === 'journey') setVal('tripType', 'Airport + whole journey');
   if (q.get('vehicle')) setVal('vehicle', `${q.get('vehicle')} (${q.get('category')})`);

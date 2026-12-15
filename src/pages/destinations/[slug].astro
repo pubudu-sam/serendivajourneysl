@@ -53,7 +53,7 @@ const wa = `${greeting()} I'd like to visit ${d.name}. Can you help me plan it?`
         <p class="center">We're preparing tours here. <a href="/contact/">Ask us for a custom plan</a>.</p>
       )}
       <div class="btn-row cta-row">
-        <a class="btn btn--green" href={`/contact/?tour=${encodeURIComponent('Custom trip to ' + d.name)}`}>Plan a trip to {d.name} <span class="arrow">→</span></a>
+        <a class="btn btn--green" href={`/tours/custom/?dest=${encodeURIComponent(d.name)}`}>Plan a trip to {d.name} <span class="arrow">→</span></a>
         <a class="btn btn--whatsapp" href={whatsappLink(wa)} target="_blank" rel="noopener"><Icon name="whatsapp" />WhatsApp us</a>
       </div>
     </div>

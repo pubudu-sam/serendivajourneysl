@@ -1,0 +1,43 @@
+---
+// "Create your own tour" card, shown alongside the tour package cards.
+import Icon from './Icon.astro';
+---
+<article class="card custom-card" data-reveal data-custom>
+  <div class="custom-card__media">
+    <Icon name="compass" class="custom-card__icon" />
+    <span class="custom-card__badge">Tailor-made</span>
+  </div>
+  <div class="card__body">
+    <span class="card__meta">Any destination · Any length</span>
+    <h3><a href="/tours/custom/" class="stretched">Create your own tour</a></h3>
+    <ul class="ticks">
+      <li>Choose your destinations</li>
+      <li>Pick your days, vehicle and hotels</li>
+      <li>Get a personal plan and quote</li>
+    </ul>
+    <div class="card__foot">
+      <span class="price">Price on request</span>
+      <a class="btn btn--gold" href="/tours/custom/">Customise <span class="arrow">→</span></a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .custom-card { position: relative; border: 1px solid var(--green); background: var(--green); color: var(--white); }
+  .custom-card__media { position: relative; aspect-ratio: 4 / 3; display: grid; place-items: center; background:
+    radial-gradient(circle at 30% 25%, rgba(217,198,155,0.35), transparent 55%),
+    radial-gradient(circle at 75% 80%, rgba(217,198,155,0.18), transparent 50%),
+    var(--green-deep); overflow: hidden; }
+  .custom-card__media::before { content: ''; position: absolute; inset: 18px; border: 1px dashed rgba(217,198,155,0.55); border-radius: 2px; }
+  .custom-card :global(.custom-card__icon) { width: 96px; height: 96px; color: var(--gold); stroke-width: 1.2; transition: transform 700ms var(--ease-out); }
+  .custom-card:hover :global(.custom-card__icon) { transform: rotate(45deg) scale(1.06); }
+  .custom-card__badge { position: absolute; top: 30px; left: 30px; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--green); background: var(--gold); padding: 6px 12px; border-radius: 999px; }
+  .custom-card .card__body { background: var(--green); }
+  .custom-card .card__meta { color: var(--gold-light); }
+  .custom-card h3 a { color: var(--white); text-decoration: none; }
+  .custom-card h3 a:hover { color: var(--gold); }
+  .custom-card .ticks { color: #dce6e2; }
+  .custom-card .ticks li::before { border-color: var(--gold); }
+  .custom-card .price { color: #c9d6d1; }
+  .custom-card .card__foot .btn { padding: 12px 18px; font-size: 14px; position: relative; z-index: 2; }
+</style>

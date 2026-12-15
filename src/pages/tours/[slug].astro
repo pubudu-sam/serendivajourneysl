@@ -100,6 +100,7 @@ const ld = {
         <p class="muted book-box__note">Private tour · {days(t.durationDays)} · Adjustable to your dates</p>
         <a class="btn btn--green btn--block" href={enquire}>Enquire about this tour <span class="arrow">→</span></a>
         <a class="btn btn--whatsapp btn--block" href={whatsappLink(waMsg)} target="_blank" rel="noopener"><Icon name="whatsapp" />Ask on WhatsApp</a>
+        <a class="book-box__link" href={`/tours/custom/?base=${encodeURIComponent(t.title)}&dest=${encodeURIComponent(destinationNames[t.destination])}&days=${t.durationDays}`}>Customise this tour</a>
         <a class="book-box__link" href={`/transport/?tour=${encodeURIComponent(t.title)}`}>Add airport pickup or a vehicle</a>
         <p class="book-box__reply muted">We usually reply {site.replyTime}.</p>
       </aside>

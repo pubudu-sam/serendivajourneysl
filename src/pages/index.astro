@@ -4,6 +4,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import TourCard from '../components/TourCard.astro';
+import CustomTourCard from '../components/CustomTourCard.astro';
 import DestinationCard from '../components/DestinationCard.astro';
 import Reviews from '../components/Reviews.astro';
 import Icon from '../components/Icon.astro';
@@ -84,6 +85,7 @@ const vehicles = (await getCollection('vehicles', ({ data }) => data.published))
       <SectionHeading eyebrow="Tour packages" title="Our signature journeys" />
       <div class="grid grid--3" data-reveal-group>
         {tours.map((t) => <TourCard tour={t} />)}
+        <CustomTourCard />
       </div>
       <p class="center more"><a class="btn btn--outline" href="/tours/">View all tours <span class="arrow">→</span></a></p>
     </div>

@@ -1,0 +1,283 @@
+---
+// Tailor-made tour builder: guests choose destinations, days, travellers, vehicle, hotels and interests,
+// then send the plan as an enquiry (pre-filled contact form) or by WhatsApp.
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../lib/site';
+import hero from '../../assets/images/site/hero.svg';
+
+const destinations = (await getCollection('destinations')).sort((a, b) => a.data.order - b.data.order);
+const vehicles = (await getCollection('vehicles', ({ data }) => data.published)).sort((a, b) => a.data.order - b.data.order);
+const hotels = ['Budget', '3-star', '4-star', 'Luxury', 'No hotels needed'];
+const interests = ['Wildlife and safari', 'Beaches', 'Culture and temples', 'Tea country', 'Hiking', 'Train journeys', 'Food', 'Photography', 'Relaxation'];
+const dayChips = [3, 5, 7, 10, 14];
+---
+<BaseLayout title="Create your own tour" description="Design a private Sri Lanka tour: choose your destinations, days, vehicle and hotels, and get a personal plan and quote." overlayHeader waMessage={`Hello ${site.businessName}, I'd like to plan a tailor-made tour.`}>
+  <PageHero eyebrow="Tailor-made" title="Create your own tour" lead="Choose where you'd like to go and how you like to travel. We'll turn it into a personal plan and quote." image={hero} compact />
+
+  <section class="section builder">
+    <div class="container builder__grid">
+      <form class="steps" data-builder novalidate>
+        <!-- 1. Destinations -->
+        <fieldset class="step" data-reveal>
+          <legend><span class="step__n">1</span>Where would you like to go?</legend>
+          <p class="step__hint">Choose one or more places.</p>
+          <div class="dest-grid">
+            {destinations.map((d) => (
+              <button type="button" class="dest" aria-pressed="false" data-dest={d.data.name}>
+                <Image src={d.data.cover} alt="" width={480} height={320} />
+                <span class="dest__text"><strong>{d.data.name}</strong><span>{d.data.tagline}</span></span>
+                <span class="dest__tick" aria-hidden="true"><Icon name="check" /></span>
+              </button>
+            ))}
+          </div>
+          <div class="field">
+            <label for="b-other">Other places you'd like to see <span class="hint">optional</span></label>
+            <input class="input" id="b-other" name="other" placeholder="e.g. Sigiriya, Kandy, Trincomalee" />
+          </div>
+        </fieldset>
+
+        <!-- 2. Days -->
+        <fieldset class="step" data-reveal>
+          <legend><span class="step__n">2</span>How many days?</legend>
+          <div class="days">
+            <div class="stepper" role="group" aria-label="Number of days">
+              <button type="button" data-step="days" data-delta="-1" aria-label="Fewer days">−</button>
+              <output data-out="days">5</output>
+              <button type="button" data-step="days" data-delta="1" aria-label="More days">+</button>
+            </div>
+            <div class="chip-row">
+              {dayChips.map((n) => <button type="button" class="chip" aria-pressed={n === 5 ? 'true' : 'false'} data-days={n}>{n} days</button>)}
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- 3. Dates and travellers -->
+        <fieldset class="step" data-reveal>
+          <legend><span class="step__n">3</span>When, and who's travelling?</legend>
+          <div class="row">
+            <div class="field">
+              <label for="b-start">Arrival date</label>
+              <input class="input" id="b-start" name="start" type="date" />
+              <label class="checkbox small-check"><input type="checkbox" name="flexible" />My dates are flexible</label>
+            </div>
+            <div class="travellers">
+              <div class="trav">
+                <span class="label">Adults</span>
+                <div class="stepper stepper--sm" role="group" aria-label="Adults">
+                  <button type="button" data-step="adults" data-delta="-1" aria-label="Fewer adults">−</button>
+                  <output data-out="adults">2</output>
+                  <button type="button" data-step="adults" data-delta="1" aria-label="More adults">+</button>
+                </div>
+              </div>
+              <div class="trav">
+                <span class="label">Children</span>
+                <div class="stepper stepper--sm" role="group" aria-label="Children">
+                  <button type="button" data-step="children" data-delta="-1" aria-label="Fewer children">−</button>
+                  <output data-out="children">0</output>
+                  <button type="button" data-step="children" data-delta="1" aria-label="More children">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- 4. Vehicle -->
+        <fieldset class="step" data-reveal>
+          <legend><span class="step__n">4</span>Which vehicle?</legend>
+          <p class="step__hint">Every vehicle comes with a driver. <a href="/transport/">Compare vehicles</a></p>
+          <div class="veh-grid" role="radiogroup" aria-label="Vehicle">
+            {vehicles.map((v) => (
+              <button type="button" class="veh" role="radio" aria-checked="false" data-veh={v.data.name} data-vtype={v.data.type}>
+                <Image src={v.data.photo} alt="" width={360} height={240} />
+                <span><strong>{v.data.name}</strong><br /><span class="muted">{v.data.type} · up to {v.data.maxPassengers} incl. driver</span></span>
+              </button>
+            ))}
+            <button type="button" class="veh veh--any" role="radio" aria-checked="true" data-veh="" data-vtype="">
+              <span class="veh__any"><Icon name="compass" /></span>
+              <span><strong>Not sure yet</strong><br /><span class="muted">We'll suggest the best fit</span></span>
+            </button>
+          </div>
+        </fieldset>
+
+        <!-- 5. Hotels -->
+        <fieldset class="step" data-reveal>
+          <legend><span class="step__n">5</span>Hotel standard</legend>
+          <div class="chip-row" role="radiogroup" aria-label="Hotel standard">
+            {hotels.map((h) => <button type="button" class="chip" role="radio" aria-checked={h === '3-star' ? 'true' : 'false'} data-hotel={h}>{h}</button>)}
+          </div>
+        </fieldset>
+
+        <!-- 6. Interests -->
+        <fieldset class="step" data-reveal>
+          <legend><span class="step__n">6</span>What do you enjoy?</legend>
+          <p class="step__hint">Choose as many as you like.</p>
+          <div class="chip-row">
+            {interests.map((i) => <button type="button" class="chip" aria-pressed="false" data-interest={i}>{i}</button>)}
+          </div>
+          <div class="field">
+            <label for="b-notes">Anything else? <span class="hint">optional</span></label>
+            <textarea class="textarea" id="b-notes" name="notes" placeholder="Special occasions, dietary needs, pace of travel, places to avoid…"></textarea>
+          </div>
+        </fieldset>
+      </form>
+
+      <!-- Live summary -->
+      <aside class="plan" aria-live="polite">
+        <span class="eyebrow">Your tour</span>
+        <h2 class="plan__title" data-plan-title>5-day tailor-made tour</h2>
+        <dl class="plan__list">
+          <div><dt>Destinations</dt><dd data-sum="dest">Not chosen yet</dd></div>
+          <div><dt>Dates</dt><dd data-sum="dates">Flexible</dd></div>
+          <div><dt>Travellers</dt><dd data-sum="trav">2 adults</dd></div>
+          <div><dt>Vehicle</dt><dd data-sum="veh">We'll suggest one</dd></div>
+          <div><dt>Hotels</dt><dd data-sum="hotel">3-star</dd></div>
+          <div><dt>Interests</dt><dd data-sum="int">Any</dd></div>
+        </dl>
+        <p class="plan__warn" data-warn hidden>Please choose at least one destination, or tell us other places you'd like to see.</p>
+        <a class="btn btn--gold btn--block" href="/contact/" data-send>Send my plan <span class="arrow">→</span></a>
+        <a class="btn btn--whatsapp btn--block" href="#" target="_blank" rel="noopener" data-wa><Icon name="whatsapp" />Send on WhatsApp</a>
+        <p class="plan__note">Free, no obligation. We reply {site.replyTime} with a plan and price.</p>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .builder { padding-top: 56px; }
+  .builder__grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 48px; align-items: start; }
+  @media (max-width: 1023px) { .builder__grid { grid-template-columns: 1fr; } }
+  .steps { display: grid; gap: 22px; }
+  .step { border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; margin: 0; display: grid; gap: 16px; min-width: 0; background: var(--white); }
+  legend { float: left; width: 100%; padding: 0; margin: 0 0 4px; font-family: var(--font-display); font-size: 30px; font-weight: 600; display: flex; align-items: center; gap: 14px; }
+  .step__n { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--green); color: var(--gold); font-family: var(--font-body); font-size: 15px; font-weight: 700; display: grid; place-items: center; }
+  .step__hint { margin: -6px 0 0; color: var(--muted); font-size: 15px; clear: both; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+  .small-check { font-size: 14px; margin-top: 6px; }
+  .small-check input { width: 18px; height: 18px; }
+
+  .dest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+  .dest { position: relative; padding: 0; border: 2px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--white); cursor: pointer; text-align: left; display: flex; flex-direction: column; transition: border-color 200ms, transform 250ms var(--ease-out), box-shadow 250ms; font: inherit; color: var(--green); }
+  .dest :global(img) { width: 100%; height: 140px; object-fit: cover; }
+  .dest__text { padding: 12px 14px 14px; display: grid; gap: 2px; font-size: 13px; color: var(--muted); line-height: 1.4; }
+  .dest__text strong { font-family: var(--font-display); font-size: 22px; color: var(--green); font-weight: 600; }
+  .dest__tick { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.9); border: 1px solid var(--line); display: grid; place-items: center; color: transparent; transition: background-color 200ms, color 200ms; }
+  .dest__tick :global(.icon) { width: 18px; height: 18px; stroke-width: 2.6; }
+  .dest:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .dest[aria-pressed='true'] { border-color: var(--gold); }
+  .dest[aria-pressed='true'] .dest__tick { background: var(--green); color: var(--gold); border-color: var(--green); }
+
+  .days { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+  .stepper { display: inline-flex; align-items: center; border: 1px solid var(--green); border-radius: 999px; overflow: hidden; }
+  .stepper button { width: 52px; height: 52px; border: 0; background: var(--white); color: var(--green); font-size: 24px; cursor: pointer; transition: background-color 200ms; }
+  .stepper button:hover { background: var(--cream); }
+  .stepper output { min-width: 56px; text-align: center; font-family: var(--font-body); font-size: 24px; font-weight: 700; }
+  .stepper--sm button { width: 44px; height: 44px; font-size: 20px; }
+  .stepper--sm output { min-width: 40px; font-size: 18px; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip[aria-checked='true'] { background: var(--green); color: var(--white); }
+  .travellers { display: grid; gap: 14px; align-content: start; }
+  .trav { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .trav .label { font-size: 14px; font-weight: 700; }
+
+  .veh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .veh { display: flex; gap: 12px; align-items: center; padding: 10px; border: 2px solid var(--line); border-radius: var(--radius); background: var(--white); cursor: pointer; text-align: left; font: inherit; font-size: 14px; color: var(--green); line-height: 1.4; transition: border-color 200ms; }
+  .veh :global(img) { width: 84px; height: 60px; object-fit: cover; border-radius: 2px; flex: none; }
+  .veh[aria-checked='true'] { border-color: var(--gold); background: #fbf7ec; }
+  .veh__any { width: 84px; height: 60px; flex: none; display: grid; place-items: center; background: var(--cream); border-radius: 2px; color: var(--gold-text); }
+  .veh__any :global(.icon) { width: 30px; height: 30px; }
+
+  .plan { position: sticky; top: 104px; background: var(--green); color: var(--white); padding: 30px; border-radius: var(--radius); display: grid; gap: 14px; box-shadow: var(--shadow); }
+  @media (max-width: 1023px) { .plan { position: static; } }
+  .plan .eyebrow { color: var(--gold-light); margin: 0; }
+  .plan__title { color: var(--white); font-size: 30px; margin: 0; }
+  .plan__list { margin: 0; display: grid; gap: 10px; }
+  .plan__list div { display: grid; grid-template-columns: 96px 1fr; gap: 10px; border-top: 1px solid rgba(255,255,255,0.14); padding-top: 10px; font-size: 14.5px; }
+  .plan__list dt { color: var(--gold-light); font-weight: 700; }
+  .plan__list dd { margin: 0; color: #e8edea; }
+  .plan__warn { margin: 0; font-size: 14px; background: #f3e9d2; color: #5c4a22; padding: 10px 12px; border-radius: 2px; }
+  .plan__note { margin: 0; font-size: 13px; color: #c9d6d1; text-align: center; }
+  @media (prefers-reduced-motion: no-preference) { [data-sum] { transition: color 300ms; } .flash { animation: flash 600ms ease; } }
+  @keyframes flash { from { color: var(--gold); } }
+</style>
+
+<script define:vars={{ number: site.whatsappNumber.replace(/[^\d]/g, ''), business: site.businessName }}>
+  const q = new URLSearchParams(location.search);
+  const state = { dest: new Set(), days: 5, adults: 2, children: 0, veh: '', vtype: '', hotel: '3-star', interests: new Set() };
+  const form = document.querySelector('[data-builder]');
+  const $ = (s) => document.querySelector(s);
+  const limits = { days: [1, 30], adults: [1, 30], children: [0, 20] };
+  const today = new Date(); today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+  form.elements.start.min = today.toISOString().slice(0, 10);
+
+  // Start from a tour or destination, e.g. /tours/custom/?base=Ella%20Mountain%20Escape&dest=Ella&days=3
+  if (q.get('dest')) q.get('dest').split(',').forEach((d) => state.dest.add(d.trim()));
+  if (q.get('days')) state.days = Math.min(30, Math.max(1, Number(q.get('days')) || 5));
+  const base = q.get('base') || '';
+  if (base) form.elements.notes.value = `Based on the ${base}, with these changes: `;
+
+  function list(set, empty) { return set.size ? [...set].join(', ') : empty; }
+  function places() {
+    const other = form.elements.other.value.trim();
+    return [...state.dest, ...(other ? [other] : [])];
+  }
+  function summaryText() {
+    const p = places();
+    const dates = form.elements.start.value ? `${form.elements.start.value}${form.elements.flexible.checked ? ' (flexible)' : ''}` : 'flexible';
+    const trav = `${state.adults} adult${state.adults > 1 ? 's' : ''}${state.children ? `, ${state.children} child${state.children > 1 ? 'ren' : ''}` : ''}`;
+    let t = `Tailor-made tour: ${state.days} days. Places: ${p.length ? p.join(', ') : 'open to suggestions'}. Arrival: ${dates}. Travellers: ${trav}. Vehicle: ${state.veh ? `${state.veh} (${state.vtype})` : 'please suggest'}. Hotels: ${state.hotel}. Interests: ${list(state.interests, 'any')}.`;
+    if (base) t = `Starting from the ${base}. ` + t;
+    const notes = form.elements.notes.value.trim();
+    if (notes) t += ` Notes: ${notes}`;
+    return { t, p, dates, trav };
+  }
+  function set(sel, text) { const el = $(sel); if (el.textContent !== text) { el.textContent = text; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } }
+
+  function render() {
+    document.querySelectorAll('[data-dest]').forEach((b) => b.setAttribute('aria-pressed', String(state.dest.has(b.dataset.dest))));
+    document.querySelectorAll('[data-days]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.days) === state.days)));
+    ['days', 'adults', 'children'].forEach((k) => ($(`[data-out="${k}"]`).textContent = state[k]));
+    document.querySelectorAll('[data-veh]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.veh === state.veh)));
+    document.querySelectorAll('[data-hotel]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.hotel === state.hotel)));
+    document.querySelectorAll('[data-interest]').forEach((b) => b.setAttribute('aria-pressed', String(state.interests.has(b.dataset.interest))));
+
+    const s = summaryText();
+    $('[data-plan-title]').textContent = `${state.days}-day tailor-made tour`;
+    set('[data-sum="dest"]', s.p.length ? s.p.join(', ') : 'Not chosen yet');
+    set('[data-sum="dates"]', s.dates.charAt(0).toUpperCase() + s.dates.slice(1));
+    set('[data-sum="trav"]', s.trav);
+    set('[data-sum="veh"]', state.veh ? `${state.veh} (${state.vtype})` : "We'll suggest one");
+    set('[data-sum="hotel"]', state.hotel);
+    set('[data-sum="int"]', list(state.interests, 'Any'));
+
+    const qs = new URLSearchParams({ tour: `Tailor-made tour (${state.days} days)`, trip: 'journey', message: s.t, adults: String(state.adults), children: String(state.children) });
+    if (state.veh) { qs.set('vehicle', state.veh); qs.set('category', state.vtype); }
+    if (form.elements.start.value) qs.set('start', form.elements.start.value);
+    $('[data-send]').href = `/contact/?${qs.toString()}`;
+    $('[data-wa]').href = `https://wa.me/${number}?text=${encodeURIComponent(`Hello ${business}, I'd like to plan a tour. ${s.t}`)}`;
+  }
+
+  document.querySelectorAll('[data-dest]').forEach((b) => b.addEventListener('click', () => {
+    const d = b.dataset.dest; state.dest.has(d) ? state.dest.delete(d) : state.dest.add(d); $('[data-warn]').hidden = true; render();
+  }));
+  document.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => {
+    const k = b.dataset.step, [lo, hi] = limits[k];
+    state[k] = Math.min(hi, Math.max(lo, state[k] + Number(b.dataset.delta))); render();
+  }));
+  document.querySelectorAll('[data-days]').forEach((b) => b.addEventListener('click', () => { state.days = Number(b.dataset.days); render(); }));
+  document.querySelectorAll('[data-veh]').forEach((b) => b.addEventListener('click', () => { state.veh = b.dataset.veh; state.vtype = b.dataset.vtype; render(); }));
+  document.querySelectorAll('[data-hotel]').forEach((b) => b.addEventListener('click', () => { state.hotel = b.dataset.hotel; render(); }));
+  document.querySelectorAll('[data-interest]').forEach((b) => b.addEventListener('click', () => {
+    const i = b.dataset.interest; state.interests.has(i) ? state.interests.delete(i) : state.interests.add(i); render();
+  }));
+  form.addEventListener('input', render);
+  form.addEventListener('change', render);
+  const needPlace = (e) => { if (!places().length) { e.preventDefault(); $('[data-warn]').hidden = false; $('[data-warn]').scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
+  $('[data-send]').addEventListener('click', needPlace);
+  $('[data-wa]').addEventListener('click', needPlace);
+  render();
+</script>
