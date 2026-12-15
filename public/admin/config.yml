@@ -3,9 +3,9 @@
 
 backend:
   name: github
-  repo: YOUR-GITHUB-USER/serendiva-journeys
+  repo: pubudu-sam/serendivajourneysl
   branch: main
-  base_url: https://YOUR-AUTH-WORKER.workers.dev   # Cloudflare Worker that handles GitHub login
+  base_url: https://sveltia-cms-auth.pupuduliyanage.workers.dev   # Cloudflare Worker that handles GitHub login
 
 site_url: https://serendivajourneys.com
 display_url: https://serendivajourneys.com
