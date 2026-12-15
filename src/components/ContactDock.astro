@@ -1,0 +1,35 @@
+---
+// Floating WhatsApp button (FR-30, AN-13) and the phone action bar (SRS 7.2).
+import Icon from './Icon.astro';
+import { whatsappLink, greeting } from '../lib/site';
+interface Props { message?: string; enquireHref?: string }
+const { message = `${greeting()} I would like to plan a trip to Sri Lanka.`, enquireHref = '/contact/' } = Astro.props;
+const wa = whatsappLink(message);
+---
+<a class="wa-float" href={wa} target="_blank" rel="noopener" data-wa-float aria-label="Chat with us on WhatsApp">
+  <Icon name="whatsapp" />
+  <span class="wa-float__tip" aria-hidden="true">Chat with us</span>
+</a>
+<div class="mobile-bar" data-mobile-bar>
+  <a class="btn btn--gold" href={enquireHref}>Enquire</a>
+  <a class="btn btn--whatsapp" href={wa} target="_blank" rel="noopener"><Icon name="whatsapp" />WhatsApp</a>
+</div>
+
+<style>
+  .wa-float { position: fixed; right: 20px; bottom: 20px; z-index: 60; width: 60px; height: 60px; border-radius: 50%; background: var(--whatsapp); color: var(--white); display: grid; place-items: center; box-shadow: 0 10px 24px -8px rgba(0,0,0,0.45); transition: transform 200ms var(--ease-out); }
+  .wa-float:hover { transform: scale(1.06); color: var(--white); }
+  .wa-float :global(.icon) { width: 30px; height: 30px; }
+  .wa-float__tip { position: absolute; right: 72px; white-space: nowrap; background: var(--white); color: var(--green); font-size: 14px; font-weight: 700; padding: 8px 14px; border-radius: 999px; box-shadow: var(--shadow); opacity: 0; transform: translateX(8px); transition: opacity 300ms, transform 300ms var(--ease-out); pointer-events: none; }
+  .wa-float.show-tip .wa-float__tip, .wa-float:hover .wa-float__tip { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .wa-float.pulse::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--whatsapp); animation: wa-pulse 1.2s var(--ease-out) 1; }
+  }
+  @keyframes wa-pulse { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.7); opacity: 0; } }
+  .mobile-bar { display: none; }
+  @media (max-width: 767px) {
+    .wa-float { bottom: 84px; right: 16px; width: 54px; height: 54px; }
+    .mobile-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 55; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: var(--white); box-shadow: 0 -8px 24px -12px rgba(0,0,0,0.3); transform: translateY(110%); transition: transform 300ms var(--ease-out); }
+    .mobile-bar.is-visible { transform: none; }
+    .mobile-bar .btn { padding: 12px 10px; }
+  }
+</style>

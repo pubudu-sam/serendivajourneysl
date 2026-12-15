@@ -1,0 +1,271 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { site, whatsappLink, mailtoLink, telLink, greeting } from '../lib/site';
+
+const tours = (await getCollection('tours', ({ data }) => data.published)).sort((a, b) => a.data.order - b.data.order);
+const vehicles = (await getCollection('vehicles', ({ data }) => data.published)).sort((a, b) => a.data.order - b.data.order);
+const services = ['Private tour guide', 'Complete Sri Lanka tour', 'Airport transfer only', 'Custom trip'];
+const sources = ['Google', 'Instagram', 'Facebook', 'TripAdvisor', 'Friend or family', 'Other'];
+const cfg = {
+  endpoint: site.formEndpoint,
+  turnstile: site.turnstileSiteKey,
+  number: site.whatsappNumber.replace(/[^\d]/g, ''),
+  email: site.email,
+  business: site.businessName,
+};
+---
+<BaseLayout title="Contact and enquiry" description="Send an enquiry or chat on WhatsApp to plan your private Sri Lanka tour and transport.">
+  <section class="contact-head">
+    <div class="container">
+      <span class="eyebrow">Contact us</span>
+      <h1>Let's plan your journey</h1>
+      <p class="lead">Tell us when you'd like to travel and what you'd love to see. We reply {site.replyTime}.</p>
+    </div>
+  </section>
+
+  <section class="section contact-body">
+    <div class="container contact-grid">
+      <!-- Enquiry form (FR-20 to FR-26) -->
+      <form class="enquiry" data-form novalidate>
+        <fieldset>
+          <legend>Your details</legend>
+          <div class="row">
+            <div class="field"><label for="f-name">Full name *</label><input class="input" id="f-name" name="name" autocomplete="name" required /><span class="error-text">Please enter your name.</span></div>
+            <div class="field"><label for="f-email">Email *</label><input class="input" id="f-email" name="email" type="email" autocomplete="email" required /><span class="error-text">Please enter a valid email address.</span></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="f-phone">WhatsApp or phone * <span class="hint">with country code</span></label><input class="input" id="f-phone" name="phone" type="tel" autocomplete="tel" placeholder="+44 7700 900123" required /><span class="error-text">Please enter a phone number with country code.</span></div>
+            <div class="field"><label for="f-country">Country *</label><input class="input" id="f-country" name="country" autocomplete="country-name" required /><span class="error-text">Please enter your country.</span></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Your trip</legend>
+          <div class="field"><label for="f-tour">Tour or service *</label>
+            <select class="select" id="f-tour" name="tour" required>
+              <option value="">Choose one</option>
+              <optgroup label="Tour packages">{tours.map((t) => <option>{t.data.title}</option>)}</optgroup>
+              <optgroup label="Services">{services.map((s) => <option>{s}</option>)}</optgroup>
+            </select>
+            <span class="error-text">Please choose a tour or service.</span>
+          </div>
+          <div class="row">
+            <div class="field"><label for="f-trip">Transport</label>
+              <select class="select" id="f-trip" name="tripType">
+                <option value="Airport + whole journey">Airport + whole journey</option>
+                <option value="Airport transfer only">Airport transfer only</option>
+                <option value="No transport needed">No transport needed</option>
+              </select>
+            </div>
+            <div class="field"><label for="f-vehicle">Vehicle</label>
+              <select class="select" id="f-vehicle" name="vehicle">
+                <option value="">Not sure yet</option>
+                {vehicles.map((v) => <optgroup label={v.data.name}>{v.data.vehicles.map((x) => <option value={`${x} (${v.data.name})`}>{x}</option>)}</optgroup>)}
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="f-start">Arrival date *</label><input class="input" id="f-start" name="startDate" type="date" required /><span class="error-text">Please choose your arrival date.</span></div>
+            <div class="field"><label for="f-end">Departure date</label><input class="input" id="f-end" name="endDate" type="date" /><span class="error-text">Departure must be after arrival.</span></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="f-adults">Adults *</label><input class="input" id="f-adults" name="adults" type="number" min="1" value="2" required /><span class="error-text">At least 1 adult.</span></div>
+            <div class="field"><label for="f-children">Children</label><input class="input" id="f-children" name="children" type="number" min="0" value="0" /></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="f-flight">Flight number <span class="hint">for airport pickup</span></label><input class="input" id="f-flight" name="flight" placeholder="e.g. UL 504" /></div>
+            <div class="field"><label for="f-arrival">Arrival time</label><input class="input" id="f-arrival" name="arrivalTime" type="time" /></div>
+          </div>
+          <div class="field"><label for="f-pickup">Hotel or pickup address</label><input class="input" id="f-pickup" name="pickup" /></div>
+          <div class="row">
+            <div class="field"><label for="f-budget">Budget per person <span class="hint">optional</span></label>
+              <select class="select" id="f-budget" name="budget"><option value="">Prefer not to say</option><option>Under USD 500</option><option>USD 500–1,000</option><option>USD 1,000–2,000</option><option>Over USD 2,000</option></select>
+            </div>
+            <div class="field"><label for="f-source">How did you hear about us?</label>
+              <select class="select" id="f-source" name="source"><option value="">Choose one</option>{sources.map((s) => <option>{s}</option>)}</select>
+            </div>
+          </div>
+          <div class="field"><label for="f-message">Message</label><textarea class="textarea" id="f-message" name="message" placeholder="Interests, special requests, dietary needs, child seats…"></textarea></div>
+        </fieldset>
+
+        <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+        <div class="field">
+          <label class="checkbox"><input type="checkbox" name="consent" id="f-consent" required /><span>I agree that {site.businessName} may use these details to reply to my enquiry, as described in the <a href="/privacy/" target="_blank">privacy policy</a>. *</span></label>
+          <span class="error-text">Please agree so we can reply to you.</span>
+        </div>
+
+        {site.turnstileSiteKey && <div class="cf-turnstile" data-sitekey={site.turnstileSiteKey}></div>}
+
+        <div class="form-alert" data-alert role="alert" hidden></div>
+
+        <div class="actions">
+          <button class="btn btn--green" type="submit" data-submit><span data-submit-label>Send enquiry</span><span class="spinner" aria-hidden="true"></span></button>
+          <button class="btn btn--whatsapp" type="button" data-wa-instead><Icon name="whatsapp" />Send by WhatsApp instead</button>
+        </div>
+        <p class="muted small">* Required. We never share your details.</p>
+      </form>
+
+      <!-- Contact options -->
+      <aside class="options">
+        <h2 class="h-opt">Prefer to chat?</h2>
+        <a class="opt" href={whatsappLink(`${greeting()} I would like to plan a trip to Sri Lanka.`)} target="_blank" rel="noopener">
+          <span class="opt__icon opt__icon--wa"><Icon name="whatsapp" /></span>
+          <span><strong>WhatsApp</strong><br /><span class="muted">Fastest reply, any time zone</span></span>
+        </a>
+        <a class="opt" href={mailtoLink()}>
+          <span class="opt__icon"><Icon name="mail" /></span>
+          <span><strong>Email</strong><br /><span class="muted">{site.email}</span></span>
+        </a>
+        <a class="opt" href={telLink()}>
+          <span class="opt__icon"><Icon name="phone" /></span>
+          <span><strong>Phone</strong><br /><span class="muted">{site.phone}</span></span>
+        </a>
+        <div class="opt opt--static">
+          <span class="opt__icon"><Icon name="pin" /></span>
+          <span><strong>Based in</strong><br /><span class="muted">{site.address}</span></span>
+        </div>
+        <div class="steps">
+          <h3 class="h-opt">What happens next</h3>
+          <ol>
+            <li>We read your enquiry and check availability.</li>
+            <li>You receive a personal plan and quote by email or WhatsApp.</li>
+            <li>Confirm, and we arrange everything from your arrival.</li>
+          </ol>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+{site.turnstileSiteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+
+<style>
+  .contact-head { background: var(--green); color: var(--white); padding: 72px 0 64px; }
+  .contact-head h1 { color: var(--white); font-size: clamp(42px, 6vw, 72px); }
+  .contact-head .lead { color: #dce6e2; }
+  .contact-head .eyebrow { color: var(--gold-light); }
+  .contact-body { padding-top: 56px; }
+  .contact-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+  @media (max-width: 960px) { .contact-grid { grid-template-columns: 1fr; } }
+  .enquiry { display: grid; gap: 24px; }
+  fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 18px; }
+  legend { font-family: var(--font-display); font-size: 30px; font-weight: 600; margin-bottom: 4px; padding: 0; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .small { font-size: 13px; margin: 0; }
+  .spinner { display: none; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.4); border-top-color: var(--white); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  .is-loading .spinner { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .form-alert { padding: 18px 20px; border-radius: var(--radius); background: #fbeae7; color: #6e1f14; border-left: 3px solid var(--error); font-size: 15px; }
+  .form-alert a { color: #6e1f14; font-weight: 700; }
+  .options { position: sticky; top: 104px; background: var(--cream); padding: 32px; border-radius: var(--radius); display: grid; gap: 14px; }
+  @media (max-width: 960px) { .options { position: static; } }
+  .h-opt { font-family: var(--font-display); font-size: 28px; margin: 0 0 6px; }
+  .opt { display: flex; gap: 16px; align-items: center; background: var(--white); padding: 16px 18px; border-radius: var(--radius); text-decoration: none; color: var(--green); line-height: 1.4; transition: transform 200ms var(--ease-out), box-shadow 200ms; word-break: break-word; }
+  a.opt:hover { transform: translateY(-2px); box-shadow: var(--shadow); color: var(--green); }
+  .opt__icon { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--green); color: var(--white); display: grid; place-items: center; }
+  .opt__icon--wa { background: var(--whatsapp); }
+  .steps { margin-top: 12px; }
+  .steps ol { margin: 0; padding-left: 20px; color: var(--body); display: grid; gap: 8px; font-size: 15px; }
+</style>
+
+<script define:vars={{ cfg }}>
+  const form = document.querySelector('[data-form]');
+  const alertBox = document.querySelector('[data-alert]');
+  const q = new URLSearchParams(location.search);
+
+  // FR-21: pre-fill from the page the traveller came from
+  const setVal = (name, value) => {
+    const el = form.elements.namedItem(name);
+    if (!el || !value) return;
+    if (el.tagName === 'SELECT' && ![...el.options].some((o) => o.value === value || o.text === value)) el.add(new Option(value, value, true, true));
+    el.value = value;
+  };
+  setVal('tour', q.get('tour'));
+  if (q.get('trip') === 'airport') setVal('tripType', 'Airport transfer only');
+  if (q.get('trip') === 'journey') setVal('tripType', 'Airport + whole journey');
+  if (q.get('vehicle')) setVal('vehicle', `${q.get('vehicle')} (${q.get('category')})`);
+  const today = new Date().toISOString().slice(0, 10);
+  form.elements.startDate.min = today;
+  form.elements.endDate.min = today;
+
+  const data = () => Object.fromEntries(new FormData(form).entries());
+
+  function summary(d) {
+    const parts = [`Hello ${cfg.business}, I'd like to enquire about ${d.tour || 'a trip to Sri Lanka'}`];
+    if (d.startDate) parts.push(`arriving ${d.startDate}${d.endDate ? ` and leaving ${d.endDate}` : ''}`);
+    parts.push(`for ${d.adults || 1} adult(s)${Number(d.children) > 0 ? ` and ${d.children} child(ren)` : ''}`);
+    if (d.tripType && d.tripType !== 'No transport needed') parts.push(`transport: ${d.tripType}${d.vehicle ? `, ${d.vehicle}` : ''}`);
+    let text = parts.join(', ') + '.';
+    if (d.flight) text += ` Flight ${d.flight}${d.arrivalTime ? ` at ${d.arrivalTime}` : ''}.`;
+    if (d.message) text += ` ${d.message}`;
+    if (d.name) text += ` – ${d.name}${d.country ? `, ${d.country}` : ''}`;
+    return text;
+  }
+  const waUrl = (text) => `https://wa.me/${cfg.number}?text=${encodeURIComponent(text)}`;
+  const mailUrl = (text) => `mailto:${cfg.email}?subject=${encodeURIComponent(`Enquiry – ${cfg.business}`)}&body=${encodeURIComponent(text)}`;
+
+  // FR-22: validation with inline messages
+  function validate() {
+    let first = null;
+    const mark = (name, bad) => {
+      const el = form.elements.namedItem(name);
+      const field = el.closest('.field');
+      field.classList.toggle('has-error', bad);
+      el.setAttribute('aria-invalid', String(bad));
+      if (bad && !first) first = el;
+    };
+    const d = data();
+    mark('name', !d.name.trim());
+    mark('email', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim()));
+    mark('phone', d.phone.replace(/[^\d]/g, '').length < 7);
+    mark('country', !d.country.trim());
+    mark('tour', !d.tour);
+    mark('startDate', !d.startDate);
+    mark('endDate', !!(d.endDate && d.startDate && d.endDate < d.startDate));
+    mark('adults', !(Number(d.adults) >= 1));
+    mark('consent', !form.elements.consent.checked);
+    if (first) first.focus();
+    return !first;
+  }
+  form.addEventListener('input', (e) => { const f = e.target.closest('.field'); if (f) f.classList.remove('has-error'); });
+
+  function showAlert(html) { alertBox.innerHTML = html; alertBox.hidden = false; alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+
+  // FR-34: send the same details by WhatsApp
+  document.querySelector('[data-wa-instead]').addEventListener('click', () => { window.open(waUrl(summary(data())), '_blank', 'noopener'); });
+
+  // FR-24 to FR-26: submit
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    alertBox.hidden = true;
+    if (!validate()) return;
+    const d = data();
+    if (d.website) return; // honeypot: silently ignore bots
+    const fallback = `<a href="${waUrl(summary(d))}" target="_blank" rel="noopener">send it by WhatsApp</a> or <a href="${mailUrl(summary(d))}">by email</a>`;
+    if (!cfg.endpoint) {
+      showAlert(`The online form is not connected yet on this preview site. Your details are still here: please ${fallback}.`);
+      return;
+    }
+    const btn = form.querySelector('[data-submit]');
+    btn.classList.add('is-loading'); btn.disabled = true;
+    try {
+      const token = form.querySelector('[name="cf-turnstile-response"]')?.value || '';
+      const res = await fetch(cfg.endpoint, { method: 'POST', body: JSON.stringify({ ...d, consent: true, turnstileToken: token, page: document.referrer }) });
+      const out = await res.json();
+      if (!out.ok) throw new Error(out.error || 'Failed');
+      const t = new URLSearchParams({ ref: out.reference, tour: d.tour, name: d.name.split(' ')[0] });
+      location.href = `/thank-you/?${t.toString()}`;
+    } catch (err) {
+      showAlert(`Sorry, we couldn't send your enquiry just now. Your details are still in the form. Please try again, or ${fallback}.`);
+      if (window.turnstile) window.turnstile.reset();
+    } finally {
+      btn.classList.remove('is-loading'); btn.disabled = false;
+    }
+  });
+</script>

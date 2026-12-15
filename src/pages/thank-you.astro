@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../lib/site';
+---
+<BaseLayout title="Thank you" noindex>
+  <section class="section ty">
+    <div class="container center">
+      <div class="tick" aria-hidden="true"><Icon name="check" /></div>
+      <span class="eyebrow">Enquiry received</span>
+      <h1 data-greet>Thank you</h1>
+      <p class="lead">We've received your enquiry and sent a confirmation to your email. We'll reply {site.replyTime}.</p>
+      <p class="ref">Your booking reference<strong data-ref>—</strong></p>
+      <ol class="next">
+        <li><span>1</span>We check availability for your dates.</li>
+        <li><span>2</span>You receive a personal plan and quote.</li>
+        <li><span>3</span>Confirm, and we take care of the rest.</li>
+      </ol>
+      <div class="btn-row">
+        <a class="btn btn--whatsapp" href="#" data-wa target="_blank" rel="noopener"><Icon name="whatsapp" />Continue on WhatsApp</a>
+        <a class="btn btn--outline" href="/tours/">Keep exploring</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .ty { min-height: 70vh; }
+  .tick { width: 88px; height: 88px; border-radius: 50%; background: var(--green); color: var(--gold); display: grid; place-items: center; margin: 0 auto 28px; }
+  .tick :global(.icon) { width: 44px; height: 44px; stroke-width: 2.4; }
+  @media (prefers-reduced-motion: no-preference) { .tick { animation: pop 500ms var(--ease-out) both; } }
+  @keyframes pop { from { transform: scale(0.6); opacity: 0; } }
+  .ref { display: inline-flex; flex-direction: column; gap: 4px; background: var(--cream); padding: 16px 28px; border-radius: var(--radius); font-size: 14px; color: var(--muted); margin: 8px 0 32px; }
+  .ref strong { font-size: 26px; color: var(--green); letter-spacing: 0.06em; }
+  .next { list-style: none; padding: 0; margin: 0 auto 36px; display: grid; gap: 12px; max-width: 460px; text-align: left; }
+  .next li { display: flex; gap: 14px; align-items: center; color: var(--body); }
+  .next span { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--gold-text); color: var(--gold-text); display: grid; place-items: center; font-weight: 700; }
+</style>
+
+<script define:vars={{ number: site.whatsappNumber.replace(/[^\d]/g, ''), business: site.businessName }}>
+  // FR-25, FR-33
+  const q = new URLSearchParams(location.search);
+  const ref = q.get('ref');
+  const name = q.get('name');
+  if (ref) document.querySelector('[data-ref]').textContent = ref;
+  if (name) document.querySelector('[data-greet]').textContent = `Thank you, ${name}`;
+  const msg = `Hello ${business}, I just sent an enquiry${q.get('tour') ? ` about the ${q.get('tour')}` : ''}${ref ? ` (reference ${ref})` : ''}.`;
+  document.querySelector('[data-wa]').href = `https://wa.me/${number}?text=${encodeURIComponent(msg)}`;
+</script>

@@ -1,0 +1,30 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+interface Props { destination: CollectionEntry<'destinations'> }
+const { destination } = Astro.props;
+const d = destination.data;
+---
+<a class="dest-card" href={`/destinations/${destination.id}/`} data-reveal>
+  <Image src={d.cover} alt="" width={900} height={1200} />
+  <span class="dest-card__shade"></span>
+  <span class="dest-card__text">
+    <span class="dest-card__name">{d.name}</span>
+    <span class="dest-card__tag">{d.tagline}</span>
+    <span class="dest-card__more">Explore <span class="arrow">→</span></span>
+  </span>
+</a>
+
+<style>
+  .dest-card { position: relative; display: block; height: clamp(380px, 46vw, 520px); overflow: hidden; border-radius: var(--radius); color: var(--white); text-decoration: none; isolation: isolate; }
+  .dest-card :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 700ms var(--ease-out); }
+  .dest-card:hover :global(img), .dest-card:focus-visible :global(img) { transform: scale(1.06); }
+  .dest-card__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16,43,37,0) 35%, rgba(16,43,37,0.88) 100%); }
+  .dest-card__text { position: absolute; left: 0; right: 0; bottom: 0; padding: 32px 28px; display: grid; gap: 6px; }
+  .dest-card__name { font-family: var(--font-display); font-size: 40px; line-height: 1; }
+  .dest-card__tag { font-size: 15px; color: var(--gold-light); }
+  .dest-card__more { margin-top: 10px; font-size: 14px; font-weight: 700; letter-spacing: 0.06em; }
+  .dest-card__more .arrow { display: inline-block; transition: transform 200ms var(--ease-out); }
+  .dest-card:hover .dest-card__more .arrow { transform: translateX(4px); }
+  .dest-card:hover { color: var(--white); }
+</style>

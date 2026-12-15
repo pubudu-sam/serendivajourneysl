@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import Reviews from '../components/Reviews.astro';
+import Icon from '../components/Icon.astro';
+import team from '../data/team.json';
+import why from '../data/why.json';
+import { site } from '../lib/site';
+import hero from '../assets/images/site/about.svg';
+---
+<BaseLayout title="About us" description={`Meet ${site.businessName}, a local, licensed travel company creating private journeys across Sri Lanka.`} overlayHeader>
+  <PageHero eyebrow="About us" title="Your journey, our passion" lead="A local team sharing the Sri Lanka we love: its wildlife, its hills, its coast and its people." image={hero} />
+
+  <section class="section">
+    <div class="container narrow" data-reveal>
+      <span class="eyebrow">Our story</span>
+      <h2>Travel made personal</h2>
+      <p class="lead">{site.businessName} began with a simple idea: travellers should see Sri Lanka the way locals do, with a guide who cares about their trip as much as they do.</p>
+      <p>[Tell your story here: how the business started, how long you have been guiding, and what makes your tours different.]</p>
+      <p class="sltda"><Icon name="shield" />Registered with the Sri Lanka Tourism Development Authority · {site.sltdaNumber}</p>
+    </div>
+  </section>
+
+  <section class="section section--cream">
+    <div class="container">
+      <SectionHeading eyebrow="Our team" title="The people who'll show you Sri Lanka" />
+      <div class="grid grid--3" data-reveal-group>
+        {team.items.map((p) => (
+          <article class="person" data-reveal>
+            <div class="person__photo" aria-hidden="true">{p.name.replace(/[\[\]]/g, '').charAt(0)}</div>
+            <h3>{p.name}</h3>
+            <p class="person__role">{p.role} · {p.languages}</p>
+            <p>{p.bio}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--green">
+    <div class="container">
+      <SectionHeading eyebrow="Why travel with us" title="What you can expect" />
+      <div class="grid grid--4" data-reveal-group>
+        {why.items.map((w) => (
+          <div class="why" data-reveal><Icon name={w.icon as any} class="why__icon" /><h3>{w.title}</h3><p>{w.text}</p></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Reviews />
+
+  <section class="section center">
+    <div class="container" data-reveal>
+      <h2>Start planning today</h2>
+      <div class="btn-row"><a class="btn btn--green" href="/contact/">Send an enquiry <span class="arrow">→</span></a><a class="btn btn--outline" href="/tours/">Browse tours</a></div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .narrow { max-width: 820px; }
+  .sltda { display: inline-flex; gap: 10px; align-items: center; background: var(--cream); padding: 12px 18px; border-radius: var(--radius); font-size: 15px; margin-top: 12px; }
+  .sltda :global(.icon) { color: var(--gold-text); }
+  .person { background: var(--white); padding: 32px; border-radius: var(--radius); text-align: center; }
+  .person__photo { width: 120px; height: 120px; border-radius: 50%; margin: 0 auto 20px; background: var(--green); color: var(--gold); display: grid; place-items: center; font-family: var(--font-display); font-size: 48px; }
+  .person__role { color: var(--gold-text); font-size: 14px; font-weight: 700; }
+  .why :global(.why__icon) { width: 36px; height: 36px; color: var(--gold); margin-bottom: 18px; }
+  .why h3 { font-family: var(--font-body); font-size: 19px; font-weight: 700; color: var(--white); }
+  .why p { color: #c9d6d1; font-size: 15.5px; margin: 0; }
+  .center .btn-row { justify-content: center; }
+</style>

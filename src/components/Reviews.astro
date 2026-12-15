@@ -1,0 +1,52 @@
+---
+// Shows only reviews the owner has approved in the CMS (FR-13). Renders nothing when there are none.
+import { getCollection } from 'astro:content';
+import Icon from './Icon.astro';
+import SectionHeading from './SectionHeading.astro';
+interface Props { tour?: string }
+const { tour } = Astro.props;
+const all = await getCollection('reviews', ({ data }) => data.approved);
+const reviews = (tour ? all.filter((r) => r.data.tour === tour) : all).sort((a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0));
+---
+{reviews.length > 0 && (
+  <section class="section section--cream" aria-labelledby="reviews-title">
+    <div class="container">
+      <SectionHeading eyebrow="Reviews" title="What our travellers say" id="reviews-title" />
+      <div class="review-track" data-review-track tabindex="0" aria-label="Customer reviews, scroll to see more">
+        {reviews.map((r) => (
+          <figure class="review">
+            <div class="stars" role="img" aria-label={`${r.data.rating} out of 5 stars`}>
+              {Array.from({ length: r.data.rating }).map(() => <Icon name="star" />)}
+            </div>
+            <blockquote>{r.body}</blockquote>
+            <figcaption><strong>{r.data.name}</strong>, {r.data.country}{r.data.tour && <span class="muted"> · {r.data.tour}</span>}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .review-track { display: grid; grid-auto-flow: column; grid-auto-columns: min(100%, 420px); gap: 24px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; scroll-behavior: smooth; }
+  .review { scroll-snap-align: start; margin: 0; background: var(--white); padding: 32px; border-radius: var(--radius); display: flex; flex-direction: column; gap: 16px; }
+  .stars { display: flex; gap: 4px; color: var(--gold-text); }
+  .stars :global(.icon) { width: 18px; height: 18px; }
+  blockquote { margin: 0; font-family: var(--font-display); font-size: 22px; line-height: 1.4; color: var(--green); }
+  figcaption { font-size: 15px; margin-top: auto; }
+</style>
+
+<script>
+  // Auto-advance every 6 s, paused on hover or focus (AN-16)
+  document.querySelectorAll<HTMLElement>('[data-review-track]').forEach((track) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let paused = false;
+    ['mouseenter', 'focusin', 'touchstart'].forEach((e) => track.addEventListener(e, () => (paused = true), { passive: true }));
+    ['mouseleave', 'focusout'].forEach((e) => track.addEventListener(e, () => (paused = false)));
+    setInterval(() => {
+      if (paused || track.scrollWidth <= track.clientWidth) return;
+      const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
+      track.scrollTo({ left: atEnd ? 0 : track.scrollLeft + track.clientWidth * 0.9 });
+    }, 6000);
+  });
+</script>

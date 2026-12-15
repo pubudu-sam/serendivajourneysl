@@ -1,0 +1,87 @@
+---
+import Icon from './Icon.astro';
+import { site, whatsappLink, mailtoLink, greeting } from '../lib/site';
+interface Props { overlay?: boolean }
+const { overlay = false } = Astro.props;
+const path = Astro.url.pathname;
+const links = [
+  { href: '/tours/', label: 'Tours' },
+  { href: '/destinations/', label: 'Destinations' },
+  { href: '/transport/', label: 'Transport' },
+  { href: '/about/', label: 'About' },
+  { href: '/contact/', label: 'Contact' },
+];
+const isActive = (href: string) => path.startsWith(href);
+---
+<header class:list={['site-header', { 'is-overlay': overlay }]} data-header>
+  <div class="container site-header__inner">
+    <a href="/" class="logo" aria-label={`${site.businessName} home`}>Serendiva <span>Journeys</span></a>
+    <nav class="nav" aria-label="Main">
+      <ul>
+        {links.map((l) => (
+          <li><a href={l.href} aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <a href="/contact/" class="btn btn--gold header-cta">Plan your trip</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
+      <span class="sr-only">Open menu</span><Icon name="menu" />
+    </button>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobile-menu" data-mobile-menu hidden>
+  <div class="mobile-menu__top">
+    <a href="/" class="logo">Serendiva <span>Journeys</span></a>
+    <button class="menu-close" type="button" data-menu-close><span class="sr-only">Close menu</span><Icon name="close" /></button>
+  </div>
+  <nav aria-label="Mobile">
+    <ul>
+      <li><a href="/">Home</a></li>
+      {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+    </ul>
+  </nav>
+  <div class="mobile-menu__actions">
+    <a class="btn btn--whatsapp btn--block" href={whatsappLink(`${greeting()} I would like to plan a trip to Sri Lanka.`)} target="_blank" rel="noopener"><Icon name="whatsapp" />Chat on WhatsApp</a>
+    <a class="btn btn--outline-light btn--block" href={mailtoLink()}><Icon name="mail" />Email us</a>
+  </div>
+</div>
+
+<style>
+  .site-header { position: sticky; top: 0; z-index: 50; background: var(--green); color: var(--white); transition: background-color 250ms, box-shadow 250ms; }
+  .site-header.is-overlay { background: transparent; margin-bottom: -80px; }
+  .site-header.is-overlay.is-scrolled, .site-header.is-scrolled { background: var(--green); box-shadow: 0 6px 24px -12px rgba(0,0,0,0.45); }
+  .site-header__inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 80px; }
+  .logo { font-family: var(--font-display); font-size: 28px; font-weight: 600; letter-spacing: 0.03em; color: var(--white); text-decoration: none; white-space: nowrap; }
+  .logo span { color: var(--gold); }
+  .logo:hover { color: var(--white); }
+  .nav ul { display: flex; gap: 30px; list-style: none; margin: 0; padding: 0; }
+  .nav a { color: var(--white); text-decoration: none; font-size: 15px; font-weight: 500; position: relative; padding: 6px 0; }
+  .nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform 250ms var(--ease-out); }
+  .nav a:hover::after, .nav a[aria-current='page']::after { transform: scaleX(1); }
+  .header-cta { padding: 12px 22px; }
+  .menu-toggle, .menu-close { display: none; background: none; border: 0; color: var(--white); width: 48px; height: 48px; align-items: center; justify-content: center; cursor: pointer; }
+  .menu-toggle :global(.icon), .menu-close :global(.icon) { width: 28px; height: 28px; }
+  @media (max-width: 1023px) {
+    .nav, .header-cta { display: none; }
+    .menu-toggle { display: inline-flex; }
+  }
+  .mobile-menu { position: fixed; inset: 0; z-index: 100; background: var(--green); color: var(--white); display: flex; flex-direction: column; padding: 16px var(--gutter) 32px; overflow-y: auto; }
+  .mobile-menu[hidden] { display: none; }
+  .mobile-menu__top { display: flex; justify-content: space-between; align-items: center; min-height: 64px; }
+  .menu-close { display: inline-flex; }
+  .mobile-menu ul { list-style: none; margin: 32px 0; padding: 0; display: grid; gap: 4px; }
+  .mobile-menu nav a { display: block; font-family: var(--font-display); font-size: 38px; color: var(--white); text-decoration: none; padding: 6px 0; }
+  .mobile-menu__actions { margin-top: auto; display: grid; gap: 12px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .mobile-menu.is-open { animation: menu-in 350ms var(--ease-out); }
+    .mobile-menu.is-open li { animation: link-in 400ms var(--ease-out) both; }
+    .mobile-menu.is-open li:nth-child(2) { animation-delay: 40ms; }
+    .mobile-menu.is-open li:nth-child(3) { animation-delay: 80ms; }
+    .mobile-menu.is-open li:nth-child(4) { animation-delay: 120ms; }
+    .mobile-menu.is-open li:nth-child(5) { animation-delay: 160ms; }
+    .mobile-menu.is-open li:nth-child(6) { animation-delay: 200ms; }
+  }
+  @keyframes menu-in { from { opacity: 0; transform: translateY(-16px); } }
+  @keyframes link-in { from { opacity: 0; transform: translateY(14px); } }
+</style>

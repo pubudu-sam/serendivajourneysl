@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /thank-you/
+
+Sitemap: https://serendivajourneys.com/sitemap-index.xml

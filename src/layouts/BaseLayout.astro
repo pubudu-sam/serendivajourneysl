@@ -1,0 +1,91 @@
+---
+import '@fontsource/cormorant-garamond/500.css';
+import '@fontsource/cormorant-garamond/600.css';
+import '@fontsource/dm-sans/400.css';
+import '@fontsource/dm-sans/500.css';
+import '@fontsource/dm-sans/700.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ContactDock from '../components/ContactDock.astro';
+import { site } from '../lib/site';
+
+interface Props {
+  title: string;
+  description?: string;
+  overlayHeader?: boolean;
+  waMessage?: string;
+  enquireHref?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  noindex?: boolean;
+}
+const {
+  title,
+  description = 'Private tours, complete Sri Lanka journeys, hotels and transport with Serendiva Journeys. Discover the soul of Sri Lanka.',
+  overlayHeader = false,
+  waMessage,
+  enquireHref,
+  jsonLd,
+  noindex = false,
+} = Astro.props;
+const fullTitle = title === site.businessName ? `${site.businessName} | ${site.tagline}` : `${title} | ${site.businessName}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL('/og-image.jpg', Astro.site);
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'TravelAgency',
+  name: site.businessName,
+  url: Astro.site?.toString(),
+  email: site.email,
+  telephone: site.phone,
+  address: { '@type': 'PostalAddress', addressCountry: 'LK', addressLocality: site.address },
+  slogan: site.tagline,
+};
+const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#173d35" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.businessName} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    {site.previewBanner && (
+      <div class="preview-banner" role="note">
+        Preview site: prices, durations, photos and contact details are placeholders until confirmed by Serendiva Journeys.
+      </div>
+    )}
+    <Header overlay={overlayHeader} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <ContactDock message={waMessage} enquireHref={enquireHref} />
+    {site.cloudflareAnalyticsToken && (
+      <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: site.cloudflareAnalyticsToken })}></script>
+    )}
+    <script>
+      import '../scripts/site';
+    </script>
+    <style>
+      .preview-banner { background: #f3e9d2; color: #5c4a22; font-size: 13px; font-weight: 500; text-align: center; padding: 8px 16px; position: relative; z-index: 51; }
+    </style>
+  </body>
+</html>

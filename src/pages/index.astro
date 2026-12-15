@@ -1,0 +1,211 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import TourCard from '../components/TourCard.astro';
+import DestinationCard from '../components/DestinationCard.astro';
+import Reviews from '../components/Reviews.astro';
+import Icon from '../components/Icon.astro';
+import services from '../data/services.json';
+import why from '../data/why.json';
+import { site, whatsappLink, greeting } from '../lib/site';
+import hero from '../assets/images/site/hero.svg';
+import about from '../assets/images/site/about.svg';
+import safari from '../assets/images/site/safari.svg';
+
+const tours = (await getCollection('tours', ({ data }) => data.published && data.featured)).sort((a, b) => a.data.order - b.data.order);
+const destinations = (await getCollection('destinations')).sort((a, b) => a.data.order - b.data.order);
+const vehicles = (await getCollection('vehicles', ({ data }) => data.published)).sort((a, b) => a.data.order - b.data.order);
+---
+<BaseLayout title={site.businessName} overlayHeader>
+  <!-- HERO (FR-04, AN-02, AN-03) -->
+  <section class="hero">
+    <Image src={hero} alt="" width={1920} height={1200} loading="eager" class="hero__img" />
+    <div class="hero__shade"></div>
+    <div class="container hero__content on-dark">
+      <span class="eyebrow hero-in">{site.heroEyebrow}</span>
+      <h1 class="hero-in" style="--d:120ms">{site.tagline}</h1>
+      <p class="hero__sub hero-in" style="--d:240ms">{site.heroSubtitle}</p>
+      <div class="btn-row hero-in" style="--d:360ms">
+        <a class="btn btn--gold" href="/tours/">Explore tours <span class="arrow">→</span></a>
+        <a class="btn btn--outline-light" href={whatsappLink(`${greeting()} I would like to plan a trip to Sri Lanka.`)} target="_blank" rel="noopener"><Icon name="whatsapp" />Chat on WhatsApp</a>
+      </div>
+    </div>
+    <a href="#about" class="hero__scroll" aria-label="Scroll to content"><Icon name="chevron" /></a>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="section" id="about">
+    <div class="container split">
+      <div data-reveal>
+        <span class="eyebrow">About us</span>
+        <h2>Your journey, our passion</h2>
+        <p class="lead">{site.businessName} is your local travel companion in Sri Lanka. We plan private, personal journeys with experienced driver guides, hand-picked hotels and our own comfortable vehicles.</p>
+        <a class="btn btn--outline" href="/about/">Our story <span class="arrow">→</span></a>
+      </div>
+      <div class="about-media" data-reveal>
+        <Image src={about} alt="" width={1000} height={800} />
+        <span class="ph-note">Sample image</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES (FR-05) -->
+  <section class="section section--cream">
+    <div class="container">
+      <SectionHeading eyebrow="Our services" title="Experience Sri Lanka your way" />
+      <div class="grid grid--4" data-reveal-group>
+        {services.items.map((s, i) => (
+          <div class="service" data-reveal>
+            <span class="service__num">0{i + 1}</span>
+            <Icon name={s.icon as any} class="service__icon" />
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- DESTINATIONS -->
+  <section class="section">
+    <div class="container">
+      <SectionHeading eyebrow="Destinations" title="Discover our destinations" lead="Three corners of the island, each with its own character." />
+      <div class="grid grid--3" data-reveal-group>
+        {destinations.map((d) => <DestinationCard destination={d} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- PACKAGES -->
+  <section class="section section--cream">
+    <div class="container">
+      <SectionHeading eyebrow="Tour packages" title="Our signature journeys" />
+      <div class="grid grid--3" data-reveal-group>
+        {tours.map((t) => <TourCard tour={t} />)}
+      </div>
+      <p class="center more"><a class="btn btn--outline" href="/tours/">View all tours <span class="arrow">→</span></a></p>
+    </div>
+  </section>
+
+  <!-- SAFARI FEATURE -->
+  <section class="safari">
+    <Image src={safari} alt="" width={1920} height={1100} class="safari__img" />
+    <div class="safari__shade"></div>
+    <div class="container safari__content on-dark" data-reveal>
+      <span class="eyebrow">Discover the wild</span>
+      <h2>Udawalawe wildlife safari</h2>
+      <p>See wild elephants in their natural home, with open landscapes and an experienced tracker beside you.</p>
+      <ul class="ticks ticks--light">
+        <li>Elephant watching</li><li>Wildlife photography</li><li>Guided safari experiences</li>
+      </ul>
+      <div class="btn-row">
+        <a class="btn btn--gold" href="/tours/udawalawe-wildlife-adventure/">See the safari <span class="arrow">→</span></a>
+        <a class="btn btn--outline-light" href={whatsappLink(`${greeting()} I'm interested in an Udawalawe safari.`)} target="_blank" rel="noopener"><Icon name="whatsapp" />Ask on WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRANSPORT TEASER -->
+  <section class="section">
+    <div class="container split">
+      <div data-reveal>
+        <span class="eyebrow">Transport</span>
+        <h2>From the airport to your last day</h2>
+        <p class="lead">Our own vehicles and drivers meet you at arrivals and can stay with you for the whole journey. Choose the vehicle that suits your group.</p>
+        <a class="btn btn--green" href="/transport/">Choose a vehicle <span class="arrow">→</span></a>
+      </div>
+      <ul class="vehicle-mini" data-reveal-group>
+        {vehicles.map((v) => (
+          <li data-reveal>
+            <Icon name="car" />
+            <span><strong>{v.data.name}</strong><br /><span class="muted">Up to {v.data.passengers} passengers</span></span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- WHY US -->
+  <section class="section section--green">
+    <div class="container">
+      <SectionHeading eyebrow="Why travel with us" title="Travel with people who care" />
+      <div class="grid grid--4" data-reveal-group>
+        {why.items.map((w) => (
+          <div class="why" data-reveal>
+            <Icon name={w.icon as any} class="why__icon" />
+            <h3>{w.title}</h3>
+            <p>{w.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Reviews />
+
+  <!-- ENQUIRY CTA -->
+  <section class="section cta">
+    <div class="container center" data-reveal>
+      <span class="eyebrow">Let's plan your journey</span>
+      <h2>Ready to discover Sri Lanka?</h2>
+      <p class="lead">Tell us your dates and what you'd love to see. We'll reply {site.replyTime} with a plan made for you.</p>
+      <div class="btn-row">
+        <a class="btn btn--green" href="/contact/">Send an enquiry <span class="arrow">→</span></a>
+        <a class="btn btn--whatsapp" href={whatsappLink(`${greeting()} I would like to plan a trip to Sri Lanka.`)} target="_blank" rel="noopener"><Icon name="whatsapp" />WhatsApp us</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero { position: relative; min-height: 100svh; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--white); overflow: hidden; background: var(--green-deep); }
+  .hero :global(.hero__img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16,43,37,0.55), rgba(16,43,37,0.35) 45%, rgba(16,43,37,0.7)); }
+  .hero__content { position: relative; padding-top: 120px; padding-bottom: 100px; max-width: 920px; }
+  .hero h1 { color: var(--white); margin-bottom: 22px; }
+  .hero__sub { font-size: clamp(17px, 1.8vw, 21px); color: #f1eee6; max-width: 640px; margin: 0 auto 36px; }
+  .hero .btn-row { justify-content: center; }
+  .hero__scroll { position: absolute; bottom: 28px; left: 50%; translate: -50% 0; color: var(--white); width: 44px; height: 44px; display: grid; place-items: center; }
+  .hero__scroll :global(.icon) { width: 28px; height: 28px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero :global(.hero__img) { animation: kenburns 8s var(--ease-out) both; }
+    .hero-in { animation: rise 700ms var(--ease-out) both; animation-delay: var(--d, 0ms); }
+    .hero__scroll { animation: bob 2s ease-in-out 1.5s 2; }
+  }
+  @keyframes kenburns { from { transform: scale(1.05); } to { transform: scale(1); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+  @keyframes bob { 50% { transform: translateY(8px); } }
+
+  .about-media { position: relative; border-radius: var(--radius); overflow: hidden; aspect-ratio: 5 / 4; }
+  .about-media :global(img) { width: 100%; height: 100%; object-fit: cover; }
+
+  .service { background: var(--white); padding: 40px 32px; border-top: 3px solid var(--gold); position: relative; transition: transform 400ms var(--ease-out), box-shadow 400ms; }
+  .service:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .service__num { position: absolute; top: 22px; right: 26px; font-family: var(--font-display); font-size: 36px; color: #c9b88f; }
+  .service :global(.service__icon) { width: 36px; height: 36px; color: var(--green); margin-bottom: 20px; }
+  .service h3 { font-family: var(--font-body); font-size: 20px; font-weight: 700; }
+  .service p { color: var(--body); font-size: 15.5px; margin: 0; }
+  .more { margin: 48px 0 0; }
+
+  .safari { position: relative; overflow: hidden; color: var(--white); background: var(--green-deep); }
+  .safari :global(.safari__img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .safari__shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(16,43,37,0.92) 0%, rgba(16,43,37,0.6) 55%, rgba(16,43,37,0.2) 100%); }
+  .safari__content { position: relative; padding-top: var(--section); padding-bottom: var(--section); }
+  .safari__content > * { max-width: 560px; }
+  .safari h2 { color: var(--white); }
+  .safari p { color: #e8edea; font-size: 18px; }
+  .ticks--light { color: var(--white); font-size: 17px; margin: 24px 0 36px; }
+  .ticks--light li::before { border-color: var(--gold); }
+
+  .vehicle-mini { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .vehicle-mini li { display: flex; gap: 16px; align-items: center; background: var(--cream); padding: 22px; border-radius: var(--radius); line-height: 1.4; }
+  .vehicle-mini :global(.icon) { width: 34px; height: 34px; color: var(--gold-text); }
+  @media (max-width: 480px) { .vehicle-mini { grid-template-columns: 1fr; } }
+
+  .why :global(.why__icon) { width: 36px; height: 36px; color: var(--gold); margin-bottom: 18px; }
+  .why h3 { font-family: var(--font-body); font-size: 19px; font-weight: 700; color: var(--white); }
+  .why p { color: #c9d6d1; font-size: 15.5px; margin: 0; }
+  .cta { background: var(--cream); }
+</style>

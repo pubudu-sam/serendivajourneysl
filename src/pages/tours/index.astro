@@ -1,0 +1,81 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import TourCard from '../../components/TourCard.astro';
+import { destinationNames } from '../../lib/site';
+import hero from '../../assets/images/tours/ella-3.svg';
+
+const tours = (await getCollection('tours', ({ data }) => data.published)).sort((a, b) => a.data.order - b.data.order);
+const dests = [...new Set(tours.map((t) => t.data.destination))];
+const durations = [
+  { key: '1', label: '1 day', test: '1-1' },
+  { key: '2-3', label: '2–3 days', test: '2-3' },
+  { key: '4+', label: '4 days or more', test: '4-99' },
+];
+---
+<BaseLayout title="Tours" description="Private tours across Sri Lanka: wildlife safaris in Udawalawe, the hills of Ella and the southern coast." overlayHeader>
+  <PageHero eyebrow="Tour packages" title="Journeys across Sri Lanka" lead="Private tours with your own driver guide. Every tour can be adjusted to your dates and pace." image={hero} />
+
+  <section class="section">
+    <div class="container">
+      <div class="filters" role="group" aria-label="Filter tours">
+        <div class="filter-row">
+          <span class="filter-label">Destination</span>
+          <button class="chip" type="button" aria-pressed="true" data-filter="dest" data-value="all">All</button>
+          {dests.map((d) => <button class="chip" type="button" aria-pressed="false" data-filter="dest" data-value={d}>{destinationNames[d]}</button>)}
+        </div>
+        <div class="filter-row">
+          <span class="filter-label">Duration</span>
+          <button class="chip" type="button" aria-pressed="true" data-filter="dur" data-value="all">Any</button>
+          {durations.map((d) => <button class="chip" type="button" aria-pressed="false" data-filter="dur" data-value={d.test}>{d.label}</button>)}
+        </div>
+      </div>
+      <p class="result-count muted" aria-live="polite" data-count>{tours.length} tours</p>
+      <div class="grid grid--3" data-tour-grid data-reveal-group>
+        {tours.map((t) => <TourCard tour={t} />)}
+      </div>
+      <div class="empty" data-empty hidden>
+        <h3>No tours match those filters</h3>
+        <p>Tell us what you're looking for and we'll create a tour for you.</p>
+        <a class="btn btn--green" href="/contact/">Ask for a custom tour <span class="arrow">→</span></a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .filters { display: grid; gap: 14px; margin-bottom: 20px; }
+  .filter-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .filter-label { font-size: 13px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); min-width: 110px; }
+  .result-count { margin: 0 0 24px; font-size: 15px; }
+  .empty { text-align: center; padding: 60px 20px; background: var(--cream); border-radius: var(--radius); }
+</style>
+
+<script>
+  // FR-06: filter tour cards by destination and duration
+  const state = { dest: 'all', dur: 'all' };
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-tour-grid] > [data-destination]')];
+  const count = document.querySelector<HTMLElement>('[data-count]');
+  const empty = document.querySelector<HTMLElement>('[data-empty]');
+  function apply() {
+    let shown = 0;
+    cards.forEach((card) => {
+      const d = Number(card.dataset.duration);
+      const [lo, hi] = state.dur === 'all' ? [0, 999] : state.dur.split('-').map(Number);
+      const ok = (state.dest === 'all' || card.dataset.destination === state.dest) && d >= lo && d <= hi;
+      card.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (count) count.textContent = `${shown} ${shown === 1 ? 'tour' : 'tours'}`;
+    if (empty) empty.hidden = shown > 0;
+  }
+  document.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.filter as 'dest' | 'dur';
+      state[key] = btn.dataset.value || 'all';
+      document.querySelectorAll<HTMLButtonElement>(`[data-filter="${key}"]`).forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      apply();
+    });
+  });
+</script>

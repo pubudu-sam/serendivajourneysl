@@ -1,0 +1,33 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { formatPrice, days, destinationNames } from '../lib/site';
+interface Props { tour: CollectionEntry<'tours'> }
+const { tour } = Astro.props;
+const t = tour.data;
+const href = `/tours/${tour.id}/`;
+---
+<article class="card tour-card" data-reveal data-destination={t.destination} data-duration={t.durationDays}>
+  <a href={href} class="card__media" tabindex="-1" aria-hidden="true">
+    <Image src={t.cover} alt="" width={800} height={600} />
+    <span class="ph-note">Sample image</span>
+  </a>
+  <div class="card__body">
+    <span class="card__meta">{destinationNames[t.destination]} · {days(t.durationDays)}</span>
+    <h3><a href={href} class="stretched">{t.title}</a></h3>
+    <ul class="ticks">
+      {t.highlights.slice(0, 3).map((h) => <li>{h}</li>)}
+    </ul>
+    <div class="card__foot">
+      <span class="price">{formatPrice(t.priceFrom)}</span>
+      <a class="btn btn--green" href={`/contact/?tour=${encodeURIComponent(t.title)}`}>Enquire <span class="arrow">→</span></a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .tour-card { position: relative; border: 1px solid var(--line); }
+  h3 a { color: var(--green); text-decoration: none; }
+  h3 a:hover { color: var(--gold-text); }
+  .card__foot .btn { padding: 12px 18px; font-size: 14px; position: relative; z-index: 2; }
+</style>

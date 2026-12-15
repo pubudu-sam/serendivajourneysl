@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "icon": "compass",
+      "title": "Private tour guide",
+      "text": "Personalised sightseeing with a local guide who knows the island's stories and hidden corners."
+    },
+    {
+      "icon": "leaf",
+      "title": "Complete Sri Lanka tours",
+      "text": "Full island journeys planned around your dates, interests and pace."
+    },
+    {
+      "icon": "shield",
+      "title": "Hotel arrangements",
+      "text": "Comfortable stays chosen to suit your route, budget and style of travel."
+    },
+    {
+      "icon": "car",
+      "title": "Airport pickup and transport",
+      "text": "Our own vehicles meet you at the airport and stay with you for the whole journey."
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+---
+import BaseLayout from './BaseLayout.astro';
+const { frontmatter } = Astro.props;
+---
+<BaseLayout title={frontmatter.title} description={frontmatter.description}>
+  <section class="policy-head"><div class="container"><h1>{frontmatter.title}</h1><p class="muted">Last updated: {frontmatter.updated}</p></div></section>
+  <article class="section"><div class="container prose"><slot /></div></article>
+</BaseLayout>
+
+<style>
+  .policy-head { background: var(--cream); padding: 64px 0 40px; }
+  .policy-head h1 { font-size: clamp(38px, 5vw, 60px); }
+  .prose { max-width: 780px; }
+  .prose :global(h2) { font-size: 30px; margin-top: 1.6em; }
+  .prose :global(p), .prose :global(li) { color: var(--body); }
+</style>

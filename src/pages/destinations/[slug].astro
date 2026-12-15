@@ -1,0 +1,76 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import TourCard from '../../components/TourCard.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import Icon from '../../components/Icon.astro';
+import { whatsappLink, greeting } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const ds = await getCollection('destinations');
+  return ds.map((d) => ({ params: { slug: d.id }, props: { destination: d } }));
+}
+interface Props { destination: CollectionEntry<'destinations'> }
+const { destination } = Astro.props;
+const d = destination.data;
+const { Content } = await render(destination);
+const tours = (await getCollection('tours', ({ data }) => data.published && data.destination === destination.id)).sort((a, b) => a.data.order - b.data.order);
+const wa = `${greeting()} I'd like to visit ${d.name}. Can you help me plan it?`;
+---
+<BaseLayout title={d.name} description={`${d.name}: ${d.tagline}. Private tours and transport with Serendiva Journeys.`} overlayHeader waMessage={wa}>
+  <PageHero eyebrow="Destination" title={d.name} lead={d.tagline} image={d.cover} />
+
+  <section class="section">
+    <div class="container split intro">
+      <div class="prose" data-reveal><Content /></div>
+      <div class="best" data-reveal>
+        <Icon name="calendar" />
+        <div><h2 class="h-best">Best time to visit</h2><p>{d.bestTime}</p></div>
+      </div>
+    </div>
+  </section>
+
+  {d.thingsToSee.length > 0 && (
+    <section class="section section--cream">
+      <div class="container">
+        <SectionHeading eyebrow="Things to see" title={`Highlights of ${d.name}`} />
+        <div class="grid grid--3" data-reveal-group>
+          {d.thingsToSee.map((x, i) => (
+            <div class="see" data-reveal><span class="see__n">0{i + 1}</span><h3>{x.name}</h3><p>{x.text}</p></div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="container">
+      <SectionHeading eyebrow="Tours" title={`Tours in ${d.name}`} />
+      {tours.length > 0 ? (
+        <div class="grid grid--3" data-reveal-group>{tours.map((t) => <TourCard tour={t} />)}</div>
+      ) : (
+        <p class="center">We're preparing tours here. <a href="/contact/">Ask us for a custom plan</a>.</p>
+      )}
+      <div class="btn-row cta-row">
+        <a class="btn btn--green" href={`/contact/?tour=${encodeURIComponent('Custom trip to ' + d.name)}`}>Plan a trip to {d.name} <span class="arrow">→</span></a>
+        <a class="btn btn--whatsapp" href={whatsappLink(wa)} target="_blank" rel="noopener"><Icon name="whatsapp" />WhatsApp us</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .intro { align-items: start; }
+  .prose :global(p) { font-size: 19px; color: var(--body); }
+  .prose :global(p:first-child::first-letter) { font-family: var(--font-display); font-size: 3.2em; float: left; line-height: 0.85; padding: 6px 10px 0 0; color: var(--green); }
+  .best { display: flex; gap: 18px; background: var(--cream); padding: 28px; border-left: 3px solid var(--gold); border-radius: 0; }
+  .best :global(.icon) { width: 32px; height: 32px; color: var(--gold-text); }
+  .h-best { font-family: var(--font-body); font-size: 15px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; margin: 4px 0 8px; }
+  .best p { margin: 0; color: var(--body); }
+  .see { background: var(--white); padding: 32px; border-radius: var(--radius); position: relative; }
+  .see__n { font-family: var(--font-display); font-size: 34px; color: #c9b88f; }
+  .see h3 { margin: 8px 0; }
+  .see p { margin: 0; color: var(--body); }
+  .cta-row { justify-content: center; margin-top: 44px; }
+</style>

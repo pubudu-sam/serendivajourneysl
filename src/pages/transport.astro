@@ -1,0 +1,165 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { formatPrice, whatsappLink, greeting, site } from '../lib/site';
+import hero from '../assets/images/site/hero.svg';
+
+const vehicles = (await getCollection('vehicles', ({ data }) => data.published)).sort((a, b) => a.data.order - b.data.order);
+const faqs = [
+  { q: 'Will the driver meet us inside the airport?', a: 'Yes. Your driver waits in the arrivals hall with a name board and helps with your luggage.' },
+  { q: 'What if our flight is delayed?', a: 'Send us your flight number and we track it, so your driver arrives when you do.' },
+  { q: 'Do you have child seats?', a: 'Child seats are available on request. Tell us the ages of your children when you enquire.' },
+  { q: 'Can the same driver stay with us for the whole trip?', a: 'Yes. Choose "Airport + whole journey" and your driver and vehicle stay with you from arrival to departure.' },
+];
+---
+<BaseLayout title="Transport" description="Airport pickup and private vehicles with driver for your whole Sri Lanka journey. Car, van, luxury and group coach." overlayHeader>
+  <PageHero eyebrow="Transport" title="Travel in comfort, from the airport onwards" lead="Choose how you'd like to travel and pick a vehicle from our own fleet. Every vehicle comes with a driver." image={hero} compact />
+
+  <section class="section" data-picker>
+    <div class="container">
+      <div class="center">
+        <span class="eyebrow">Step 1</span>
+        <h2 class="h-step">How will you travel?</h2>
+        <div class="toggle" role="radiogroup" aria-label="Trip type">
+          <button type="button" role="radio" aria-checked="false" data-trip="airport">Airport transfer only</button>
+          <button type="button" role="radio" aria-checked="true" data-trip="journey">Airport + whole journey</button>
+          <span class="toggle__thumb" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <div class="center step2">
+        <span class="eyebrow">Step 2</span>
+        <h2 class="h-step">Choose your vehicle</h2>
+      </div>
+      <div class="grid grid--4 vehicles" data-reveal-group>
+        {vehicles.map((v) => {
+          const d = v.data;
+          return (
+            <article class="vcard" data-category={d.name} data-reveal>
+              <div class="vcard__media"><Image src={d.photo} alt={`${d.name} vehicle`} width={800} height={500} /></div>
+              <div class="vcard__body">
+                <h3>{d.name}</h3>
+                <p class="vcard__cap"><span><Icon name="users" />Up to {d.passengers}</span><span><Icon name="bag" />{d.luggage}</span></p>
+                <ul class="ticks">{d.features.map((f) => <li>{f}</li>)}</ul>
+                <p class="vcard__price">
+                  <span data-price-airport hidden>{formatPrice(d.priceTransfer, '')}{d.priceTransfer ? <span class="per"> per airport transfer</span> : null}</span>
+                  <span data-price-journey>{formatPrice(d.priceDay, '')}{d.priceDay ? <span class="per"> per day, with driver</span> : null}</span>
+                </p>
+                <p class="vcard__label">Choose a vehicle</p>
+                <div class="vcard__options">
+                  {d.vehicles.map((name) => (
+                    <button type="button" class="vopt" aria-pressed="false" data-vehicle={name} data-cat={d.name}>{name}</button>
+                  ))}
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <div class="summary" data-summary aria-live="polite">
+        <div>
+          <span class="summary__label">Your selection</span>
+          <p class="summary__text" data-summary-text>No vehicle selected yet · Airport + whole journey</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn--gold" href="/contact/" data-add>Add to my enquiry <span class="arrow">→</span></a>
+          <a class="btn btn--whatsapp" href={whatsappLink(`${greeting()} I'd like to book transport in Sri Lanka.`)} target="_blank" rel="noopener" data-wa><Icon name="whatsapp" />Send on WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--cream">
+    <div class="container faq-wrap">
+      <h2>Good to know</h2>
+      <div class="faq">
+        {faqs.map((f) => (
+          <details><summary>{f.q}<Icon name="chevron" class="icon chev" /></summary><p>{f.a}</p></details>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .h-step { font-size: clamp(30px, 3.6vw, 44px); }
+  .toggle { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--green); border-radius: 999px; padding: 4px; margin-top: 10px; background: var(--white); }
+  .toggle button { position: relative; z-index: 1; border: 0; background: none; padding: 14px 24px; min-height: 48px; font: 700 15px var(--font-body); color: var(--green); cursor: pointer; border-radius: 999px; transition: color 250ms; }
+  .toggle button[aria-checked='true'] { color: var(--white); }
+  .toggle__thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); background: var(--green); border-radius: 999px; transition: transform 250ms var(--ease-out); }
+  .toggle[data-active='journey'] .toggle__thumb { transform: translateX(100%); }
+  @media (max-width: 520px) { .toggle button { padding: 12px 12px; font-size: 14px; } }
+  .step2 { margin-top: 64px; margin-bottom: 32px; }
+
+  .vcard { background: var(--white); border: 2px solid var(--line); border-radius: var(--radius); display: flex; flex-direction: column; overflow: hidden; transition: border-color 250ms, transform 250ms var(--ease-out), box-shadow 250ms; }
+  .vcard.is-selected { border-color: var(--gold); transform: scale(1.02); box-shadow: var(--shadow); }
+  .vcard__media { aspect-ratio: 16 / 10; background: var(--cream); }
+  .vcard__media :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .vcard__body { padding: 24px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .vcard__body h3 { margin: 0; }
+  .vcard__cap { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--muted); margin: 0; }
+  .vcard__cap span { display: inline-flex; gap: 6px; align-items: center; }
+  .vcard__cap :global(.icon) { width: 18px; height: 18px; color: var(--gold-text); }
+  .vcard .ticks { flex: 1; align-content: start; }
+  .vcard__price { margin: 4px 0 0; font-size: 22px; font-weight: 700; color: var(--green); }
+  .vcard__price .per { font-size: 14px; font-weight: 400; color: var(--muted); }
+  .vcard__label { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .vcard__options { display: flex; flex-wrap: wrap; gap: 8px; }
+  .vopt { min-height: 44px; padding: 10px 14px; border: 1px solid var(--green); background: var(--white); color: var(--green); font: 500 14px var(--font-body); cursor: pointer; border-radius: 2px; transition: background-color 200ms, color 200ms; }
+  .vopt[aria-pressed='true'] { background: var(--green); color: var(--white); }
+  @media (prefers-reduced-motion: no-preference) { [data-price-airport], [data-price-journey] { animation: fade 250ms ease; } }
+  @keyframes fade { from { opacity: 0; } }
+
+  .summary { position: sticky; bottom: 16px; z-index: 20; margin-top: 36px; background: var(--green); color: var(--white); padding: 22px 28px; border-radius: var(--radius); display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; box-shadow: var(--shadow); transition: transform 300ms var(--ease-out); }
+  .summary.bump { transform: translateY(-6px); }
+  .summary__label { font-size: 12px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold-light); }
+  .summary__text { margin: 4px 0 0; font-size: 18px; }
+  @media (max-width: 767px) { .summary { bottom: 80px; } }
+
+  .faq-wrap { max-width: 860px; }
+  .faq details { border-bottom: 1px solid #d5dbd7; }
+  .faq summary { list-style: none; display: flex; justify-content: space-between; gap: 16px; padding: 20px 0; font-weight: 700; cursor: pointer; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq :global(.chev) { transition: transform 300ms var(--ease-out); flex: none; }
+  .faq details[open] :global(.chev) { transform: rotate(180deg); }
+  .faq p { color: var(--body); margin: 0 0 20px; }
+</style>
+
+<script define:vars={{ number: site.whatsappNumber.replace(/[^\d]/g, ''), business: site.businessName }}>
+  // FR-09, FR-10, FR-11, AN-09, AN-10: trip type, vehicle selection and summary
+  const params = new URLSearchParams(location.search);
+  const tour = params.get('tour') || '';
+  const state = { trip: params.get('trip') === 'airport' ? 'airport' : 'journey', vehicle: '', cat: '' };
+  const toggle = document.querySelector('.toggle');
+  const tripLabel = () => (state.trip === 'airport' ? 'Airport transfer only' : 'Airport + whole journey');
+
+  function render() {
+    toggle.dataset.active = state.trip;
+    document.querySelectorAll('[data-trip]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.trip === state.trip)));
+    document.querySelectorAll('[data-price-airport]').forEach((el) => (el.hidden = state.trip !== 'airport'));
+    document.querySelectorAll('[data-price-journey]').forEach((el) => (el.hidden = state.trip !== 'journey'));
+    document.querySelectorAll('.vopt').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vehicle === state.vehicle && b.dataset.cat === state.cat)));
+    document.querySelectorAll('.vcard').forEach((c) => c.classList.toggle('is-selected', c.dataset.category === state.cat));
+    const text = state.vehicle ? `${state.vehicle} (${state.cat}) · ${tripLabel()}` : `No vehicle selected yet · ${tripLabel()}`;
+    document.querySelector('[data-summary-text]').textContent = text;
+    const q = new URLSearchParams({ trip: state.trip });
+    if (state.vehicle) { q.set('vehicle', state.vehicle); q.set('category', state.cat); }
+    if (tour) q.set('tour', tour);
+    document.querySelector('[data-add]').href = `/contact/?${q.toString()}`;
+    let msg = `Hello ${business}, I'd like to book transport: ${tripLabel()}`;
+    if (state.vehicle) msg += `, ${state.vehicle} (${state.cat})`;
+    if (tour) msg += `, for the ${tour}`;
+    msg += '.';
+    document.querySelector('[data-wa]').href = `https://wa.me/${number}?text=${encodeURIComponent(msg)}`;
+  }
+  document.querySelectorAll('[data-trip]').forEach((b) => b.addEventListener('click', () => { state.trip = b.dataset.trip; render(); }));
+  document.querySelectorAll('.vopt').forEach((b) => b.addEventListener('click', () => {
+    state.vehicle = b.dataset.vehicle; state.cat = b.dataset.cat; render();
+    const s = document.querySelector('[data-summary]'); s.classList.add('bump'); setTimeout(() => s.classList.remove('bump'), 300);
+  }));
+  render();
+</script>

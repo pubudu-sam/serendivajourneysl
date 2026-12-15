@@ -1,0 +1,199 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TourCard from '../../components/TourCard.astro';
+import Reviews from '../../components/Reviews.astro';
+import Icon from '../../components/Icon.astro';
+import { formatPrice, days, destinationNames, whatsappLink, greeting, site } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const tours = await getCollection('tours', ({ data }) => data.published);
+  return tours.map((tour) => ({ params: { slug: tour.id }, props: { tour, all: tours } }));
+}
+interface Props { tour: CollectionEntry<'tours'>; all: CollectionEntry<'tours'>[] }
+const { tour, all } = Astro.props;
+const t = tour.data;
+const related = all.filter((x) => x.id !== tour.id).slice(0, 3);
+const gallery = t.gallery.length ? t.gallery : [t.cover];
+const waMsg = `${greeting()} I'm interested in the ${t.title} (${days(t.durationDays)}). Could you send me more details?`;
+const enquire = `/contact/?tour=${encodeURIComponent(t.title)}`;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'TouristTrip',
+  name: t.title,
+  description: t.summary,
+  touristType: 'International travellers',
+  itinerary: { '@type': 'ItemList', itemListElement: t.itinerary.map((d, i) => ({ '@type': 'ListItem', position: i + 1, name: `Day ${d.day}: ${d.title}` })) },
+  provider: { '@type': 'TravelAgency', name: site.businessName },
+  ...(t.priceFrom ? { offers: { '@type': 'Offer', priceCurrency: 'USD', price: t.priceFrom } } : {}),
+};
+---
+<BaseLayout title={t.title} description={t.summary} waMessage={waMsg} enquireHref={enquire} jsonLd={ld}>
+  <section class="tour-head">
+    <div class="container">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/tours/">Tours</a> <span aria-hidden="true">/</span> <a href={`/destinations/${t.destination}/`}>{destinationNames[t.destination]}</a></nav>
+      <h1>{t.title}</h1>
+      <p class="tour-meta"><span><Icon name="pin" />{destinationNames[t.destination]}</span><span><Icon name="calendar" />{days(t.durationDays)}</span><span><Icon name="users" />Private tour</span></p>
+    </div>
+  </section>
+
+  <!-- Gallery with lightbox (AN-12) -->
+  <section class="container">
+    <div class:list={['gallery', `gallery--${Math.min(gallery.length, 3)}`]}>
+      {gallery.map((img, i) => (
+        <button type="button" class="gallery__item" data-open={i} aria-label={`Open photo ${i + 1} of ${gallery.length}`}>
+          <Image src={img} alt="" width={i === 0 ? 1400 : 800} height={i === 0 ? 900 : 600} loading={i === 0 ? 'eager' : 'lazy'} />
+        </button>
+      ))}
+      <span class="ph-note">Sample images</span>
+    </div>
+    <dialog class="lightbox" data-lightbox aria-label="Photo viewer">
+      <button type="button" class="lightbox__close" data-close aria-label="Close"><Icon name="close" /></button>
+      {gallery.map((img, i) => <Image src={img} alt="" width={1600} height={1000} data-slide={i} hidden />)}
+      <div class="lightbox__nav">
+        <button type="button" data-prev aria-label="Previous photo">←</button>
+        <button type="button" data-next aria-label="Next photo">→</button>
+      </div>
+    </dialog>
+  </section>
+
+  <section class="section tour-body">
+    <div class="container tour-layout">
+      <div class="tour-main">
+        <section aria-labelledby="ov">
+          <h2 id="ov">Overview</h2>
+          <p class="lead">{t.summary}</p>
+          <h3 class="h-sm">Highlights</h3>
+          <ul class="ticks highlights">{t.highlights.map((h) => <li>{h}</li>)}</ul>
+        </section>
+
+        {t.itinerary.length > 0 && (
+          <section aria-labelledby="it">
+            <h2 id="it">Itinerary</h2>
+            <div class="itinerary">
+              {t.itinerary.map((d, i) => (
+                <details open={i === 0}>
+                  <summary><span class="day">Day {d.day}</span><span class="day-title">{d.title}</span><Icon name="chevron" class="icon chev" /></summary>
+                  <div class="day-body"><p>{d.description}</p></div>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section class="incl" aria-label="What's included">
+          <div>
+            <h3 class="h-sm">Included</h3>
+            <ul class="ticks">{t.inclusions.map((x) => <li>{x}</li>)}</ul>
+          </div>
+          <div>
+            <h3 class="h-sm">Not included</h3>
+            <ul class="cross">{t.exclusions.map((x) => <li>{x}</li>)}</ul>
+          </div>
+        </section>
+      </div>
+
+      <!-- Sticky booking box (desktop); the phone action bar covers mobile -->
+      <aside class="book-box" aria-label="Book this tour">
+        <p class="book-box__price">{formatPrice(t.priceFrom)}{t.priceFrom && <span> per person</span>}</p>
+        <p class="muted book-box__note">Private tour · {days(t.durationDays)} · Adjustable to your dates</p>
+        <a class="btn btn--green btn--block" href={enquire}>Enquire about this tour <span class="arrow">→</span></a>
+        <a class="btn btn--whatsapp btn--block" href={whatsappLink(waMsg)} target="_blank" rel="noopener"><Icon name="whatsapp" />Ask on WhatsApp</a>
+        <a class="book-box__link" href={`/transport/?tour=${encodeURIComponent(t.title)}`}>Add airport pickup or a vehicle</a>
+        <p class="book-box__reply muted">We usually reply {site.replyTime}.</p>
+      </aside>
+    </div>
+  </section>
+
+  <Reviews tour={t.title} />
+
+  {related.length > 0 && (
+    <section class="section section--cream">
+      <div class="container">
+        <h2 class="center">You may also like</h2>
+        <div class="grid grid--3" data-reveal-group>{related.map((r) => <TourCard tour={r} />)}</div>
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .tour-head { padding: 48px 0 28px; }
+  .crumbs { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+  .crumbs a { color: var(--muted); }
+  .tour-head h1 { font-size: clamp(40px, 5.5vw, 68px); margin-bottom: 14px; }
+  .tour-meta { display: flex; flex-wrap: wrap; gap: 10px 26px; color: var(--body); margin: 0; }
+  .tour-meta span { display: inline-flex; align-items: center; gap: 8px; }
+  .tour-meta :global(.icon) { color: var(--gold-text); }
+
+  .gallery { position: relative; display: grid; gap: 12px; border-radius: var(--radius); overflow: hidden; }
+  .gallery--3 { grid-template-columns: 2fr 1fr; grid-template-rows: repeat(2, minmax(0, 1fr)); height: clamp(320px, 48vw, 540px); }
+  .gallery--3 .gallery__item:first-child { grid-row: span 2; }
+  .gallery--2 { grid-template-columns: 2fr 1fr; height: clamp(300px, 42vw, 480px); }
+  .gallery--1 { height: clamp(300px, 42vw, 520px); }
+  .gallery__item { border: 0; padding: 0; overflow: hidden; cursor: zoom-in; background: var(--cream); }
+  .gallery__item :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 600ms var(--ease-out); }
+  .gallery__item:hover :global(img) { transform: scale(1.04); }
+  @media (max-width: 700px) { .gallery--3, .gallery--2 { grid-template-columns: 1fr; grid-template-rows: none; height: auto; } .gallery__item { aspect-ratio: 16/10; } .gallery--3 .gallery__item:first-child { grid-row: auto; } .gallery__item:nth-child(n+2) { display: none; } }
+
+  .lightbox { border: 0; padding: 0; max-width: min(1200px, 94vw); width: 100%; background: transparent; overflow: visible; }
+  .lightbox::backdrop { background: rgba(10, 24, 20, 0.88); }
+  .lightbox :global(img) { width: 100%; max-height: 82vh; object-fit: contain; border-radius: var(--radius); }
+  .lightbox__close { position: absolute; top: -52px; right: 0; background: none; border: 0; color: var(--white); width: 44px; height: 44px; cursor: pointer; }
+  .lightbox__nav { display: flex; justify-content: center; gap: 12px; margin-top: 14px; }
+  .lightbox__nav button { width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.5); background: transparent; color: var(--white); font-size: 20px; cursor: pointer; }
+  @media (prefers-reduced-motion: no-preference) { .lightbox[open] { animation: lb-in 300ms var(--ease-out); } }
+  @keyframes lb-in { from { opacity: 0; transform: scale(0.96); } }
+
+  .tour-body { padding-top: 56px; }
+  .tour-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 56px; align-items: start; }
+  @media (max-width: 960px) { .tour-layout { grid-template-columns: 1fr; } }
+  .tour-main > section { margin-bottom: 52px; }
+  .tour-main h2 { font-size: clamp(30px, 3.4vw, 42px); }
+  .h-sm { font-family: var(--font-body); font-size: 15px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-text); margin: 28px 0 14px; }
+  .highlights { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); font-size: 16px; }
+
+  .itinerary { border-top: 1px solid var(--line); }
+  details { border-bottom: 1px solid var(--line); }
+  summary { list-style: none; display: flex; align-items: center; gap: 18px; padding: 20px 4px; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  .day { flex: none; font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-text); width: 64px; }
+  .day-title { font-family: var(--font-display); font-size: 24px; font-weight: 600; flex: 1; }
+  summary :global(.chev) { transition: transform 300ms var(--ease-out); color: var(--green); }
+  details[open] summary :global(.chev) { transform: rotate(180deg); }
+  .day-body { padding: 0 4px 20px 86px; color: var(--body); }
+  @media (max-width: 560px) { .day-body { padding-left: 4px; } }
+  @media (prefers-reduced-motion: no-preference) {
+    details { interpolate-size: allow-keywords; }
+    details::details-content { height: 0; overflow: hidden; transition: height 300ms var(--ease-out), content-visibility 300ms allow-discrete; }
+    details[open]::details-content { height: auto; }
+  }
+
+  .incl { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; background: var(--cream); padding: 28px 32px; border-radius: var(--radius); }
+  .incl .h-sm { margin-top: 0; }
+  .cross { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; color: var(--body); font-size: 15px; }
+  .cross li { position: relative; padding-left: 26px; }
+  .cross li::before { content: '–'; position: absolute; left: 4px; color: var(--muted); }
+
+  .book-box { position: sticky; top: 104px; border: 1px solid var(--line); border-top: 3px solid var(--gold); padding: 28px; display: grid; gap: 12px; background: var(--white); box-shadow: var(--shadow); border-radius: var(--radius); }
+  .book-box__price { font-family: var(--font-display); font-size: 30px; font-weight: 600; margin: 0; }
+  .book-box__price span { font-family: var(--font-body); font-size: 14px; font-weight: 400; color: var(--muted); }
+  .book-box__note, .book-box__reply { margin: 0; font-size: 14px; }
+  .book-box__link { font-size: 14px; font-weight: 700; text-align: center; }
+  @media (max-width: 960px) { .book-box { position: static; } }
+</style>
+
+<script>
+  // Gallery lightbox (AN-12)
+  const dlg = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+  const slides = [...document.querySelectorAll<HTMLElement>('[data-slide]')];
+  let idx = 0;
+  const show = (i: number) => { idx = (i + slides.length) % slides.length; slides.forEach((s, n) => (s.hidden = n !== idx)); };
+  document.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((b) => b.addEventListener('click', () => { show(Number(b.dataset.open)); dlg?.showModal(); }));
+  dlg?.querySelector('[data-close]')?.addEventListener('click', () => dlg.close());
+  dlg?.querySelector('[data-prev]')?.addEventListener('click', () => show(idx - 1));
+  dlg?.querySelector('[data-next]')?.addEventListener('click', () => show(idx + 1));
+  dlg?.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  dlg?.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(idx - 1); if (e.key === 'ArrowRight') show(idx + 1); });
+</script>

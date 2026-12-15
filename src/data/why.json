@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "icon": "users",
+      "title": "Private and personal",
+      "text": "Your own vehicle, driver and plan. No crowded coach tours."
+    },
+    {
+      "icon": "shield",
+      "title": "Licensed and trusted",
+      "text": "Registered with the Sri Lanka Tourism Development Authority."
+    },
+    {
+      "icon": "clock",
+      "title": "Fast, friendly replies",
+      "text": "Message us on WhatsApp or email and hear back quickly."
+    },
+    {
+      "icon": "compass",
+      "title": "Local knowledge",
+      "text": "Routes, hotels and hidden places chosen by people who live here."
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+---
+import Icon from './Icon.astro';
+import { site, whatsappLink, mailtoLink, telLink, greeting } from '../lib/site';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <a href="/" class="logo">Serendiva <span>Journeys</span></a>
+      <p class="footer-tag">{site.tagline}. Private tours, complete island journeys, hotels and transport across Sri Lanka.</p>
+      <p class="footer-small">SLTDA registration: {site.sltdaNumber}</p>
+    </div>
+    <div>
+      <h2 class="footer-h">Explore</h2>
+      <ul>
+        <li><a href="/tours/">Tours</a></li>
+        <li><a href="/destinations/">Destinations</a></li>
+        <li><a href="/transport/">Transport</a></li>
+        <li><a href="/about/">About us</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="footer-h">Contact</h2>
+      <ul>
+        <li><a href={whatsappLink(`${greeting()} I have a question about a trip to Sri Lanka.`)} target="_blank" rel="noopener"><Icon name="whatsapp" />WhatsApp</a></li>
+        <li><a href={mailtoLink()}><Icon name="mail" />{site.email}</a></li>
+        <li><a href={telLink()}><Icon name="phone" />{site.phone}</a></li>
+        <li><span class="footer-addr"><Icon name="pin" />{site.address}</span></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="footer-h">Information</h2>
+      <ul>
+        <li><a href="/contact/">Enquire now</a></li>
+        <li><a href="/terms/">Terms and conditions</a></li>
+        <li><a href="/cancellation/">Cancellation policy</a></li>
+        <li><a href="/privacy/">Privacy policy</a></li>
+      </ul>
+      {(site.instagram || site.facebook || site.tripadvisor) && (
+        <p class="footer-social">
+          {site.instagram && <a href={site.instagram} target="_blank" rel="noopener">Instagram</a>}
+          {site.facebook && <a href={site.facebook} target="_blank" rel="noopener">Facebook</a>}
+          {site.tripadvisor && <a href={site.tripadvisor} target="_blank" rel="noopener">TripAdvisor</a>}
+        </p>
+      )}
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <p>© {year} {site.businessName}. All rights reserved.</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--green-deep); color: #c9d6d1; padding: 80px 0 28px; font-size: 15px; }
+  .footer-grid { display: grid; gap: 40px; grid-template-columns: 1.4fr 1fr 1.3fr 1.1fr; }
+  @media (max-width: 960px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .footer-grid { grid-template-columns: 1fr; } }
+  .logo { font-family: var(--font-display); font-size: 28px; font-weight: 600; color: var(--white); text-decoration: none; }
+  .logo span { color: var(--gold); }
+  .footer-tag { margin: 16px 0 12px; max-width: 320px; line-height: 1.6; }
+  .footer-small { font-size: 13px; color: #9fb3ac; }
+  .footer-h { font-family: var(--font-body); font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold-light); margin: 6px 0 18px; font-weight: 700; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  a, .footer-addr { color: #dce6e2; text-decoration: none; display: inline-flex; align-items: center; gap: 10px; word-break: break-word; }
+  a:hover { color: var(--gold); }
+  .icon { width: 18px; height: 18px; }
+  .footer-social { display: flex; gap: 16px; margin-top: 18px; }
+  .footer-bottom { border-top: 1px solid rgba(255,255,255,0.12); margin-top: 56px; padding-top: 22px; font-size: 13px; color: #9fb3ac; }
+  .footer-bottom p { margin: 0; }
+</style>
