@@ -1,5 +1,4 @@
 # Serendiva Journeys – CMS configuration (SRS section 6.1)
-# Replace YOUR-GITHUB-USER/serendiva-journeys and the base_url before going live (see README, step 6).
 
 backend:
   name: github
@@ -12,13 +11,15 @@ display_url: https://serendivajourneys.com
 logo_url: /favicon.svg
 
 media_folder: src/assets/images/uploads
-public_folder: ../../assets/images/uploads
+public_folder: /src/assets/images/uploads
 
 collections:
   - name: tours
     label: Tour packages
     label_singular: Tour package
     folder: src/content/tours
+    media_folder: ../../assets/images/uploads
+    public_folder: ../../assets/images/uploads
     create: true
     slug: "{{slug}}"
     sortable_fields: [order, title]
@@ -54,6 +55,8 @@ collections:
     label: Destinations
     label_singular: Destination
     folder: src/content/destinations
+    media_folder: ../../assets/images/uploads
+    public_folder: ../../assets/images/uploads
     create: true
     slug: "{{slug}}"
     fields:
@@ -74,6 +77,8 @@ collections:
     label: Vehicles
     label_singular: Vehicle
     folder: src/content/vehicles
+    media_folder: ../../assets/images/uploads
+    public_folder: ../../assets/images/uploads
     create: true
     slug: "{{slug}}"
     summary: "{{name}} · {{type}} · up to {{maxPassengers}}"
@@ -96,6 +101,8 @@ collections:
     label: Reviews
     label_singular: Review
     folder: src/content/reviews
+    media_folder: ../../assets/images/uploads
+    public_folder: ../../assets/images/uploads
     create: true
     slug: "{{year}}-{{month}}-{{slug}}"
     summary: "{{name}} ({{country}}) · approved: {{approved}}"
