@@ -4,6 +4,9 @@ import { z } from 'astro/zod';
 
 // Every field here maps to a field in the CMS (public/admin/config.yml). See SRS section 10.1.
 
+// The CMS saves an empty number field as null, so accept null and treat it as "not set".
+const optionalNumber = () => z.number().nullish().transform((v) => v ?? undefined);
+
 const tours = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/tours' }),
   schema: ({ image }) =>
@@ -11,8 +14,8 @@ const tours = defineCollection({
       title: z.string(),
       destination: z.enum(['udawalawe', 'ella', 'down-south']),
       durationDays: z.number().int().positive(),
-      priceFrom: z.number().optional(),
-      peakPrice: z.number().optional(),
+      priceFrom: optionalNumber(),
+      peakPrice: optionalNumber(),
       summary: z.string(),
       highlights: z.array(z.string()).min(1),
       itinerary: z.array(z.object({ day: z.number().int().positive(), title: z.string(), description: z.string() })).default([]),
@@ -50,8 +53,8 @@ const vehicles = defineCollection({
       luggage: z.string().optional(),
       features: z.array(z.string()).default([]),
       suitableFor: z.string().optional(),
-      priceTransfer: z.number().optional(),
-      priceDay: z.number().optional(),
+      priceTransfer: optionalNumber(),
+      priceDay: optionalNumber(),
       photo: image(),
       gallery: z.array(image()).default([]),
       order: z.number().default(0),

@@ -1,0 +1,62 @@
+name: Deploy to Lightsail
+
+on:
+  push:
+    branches: [aws-main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-lightsail
+  cancel-in-progress: false
+
+# The deploy user can only write to the website folder on the server, nothing else.
+# Its private key is the repository secret LIGHTSAIL_SSH_KEY.
+env:
+  DEPLOY_HOST: 15.207.148.0
+  DEPLOY_USER: deploy
+  DEPLOY_HOST_KEY: 15.207.148.0 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOathi2mZdTKgA436sQH69SKygWzSXeXWRdBePKsdPZ6
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      # The site is built here, not on the server, which has only 1 GB of memory.
+      - run: npm ci
+      - run: npm run build
+
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.LIGHTSAIL_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077; printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key)
+          printf '%s\n' "$DEPLOY_HOST_KEY" > ~/.ssh/known_hosts
+
+      # The excluded files are managed by aaPanel on the server.
+      - name: Upload the site
+        run: |
+          test -s dist/index.html
+          rsync -rlz --delete-after --chmod=D755,F644 \
+            --exclude=/.user.ini --exclude=/.htaccess --exclude=/.well-known --exclude=/502.html \
+            -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes" \
+            dist/ "$DEPLOY_USER@$DEPLOY_HOST:/"
+
+      - name: Check the live site
+        run: curl -fsS --retry 3 --max-time 20 "http://$DEPLOY_HOST/" | grep -q "Serendiva Journeys"
+
+      - name: Remove the SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
