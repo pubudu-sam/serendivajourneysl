@@ -3,6 +3,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 // Every field here maps to a field in the CMS (public/admin/config.yml). See SRS section 10.1.
+const optionalNumber = () => z.number().nullish().transform((v) => v ?? undefined);
 
 const tours = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/tours' }),
