@@ -1,0 +1,87 @@
+
+name: Deploy Astro to AWS Lightsail
+
+on:
+  push:
+    branches:
+      - aws-test
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: astro-lightsail-deployment
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Checkout source code
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Setup Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # 3. Install dependencies
+      - name: Install dependencies
+        run: npm ci
+
+      # 4. Build Astro project
+      - name: Build Astro
+        run: npm run build
+
+      # 5. Verify build output
+      - name: Verify build
+        run: test -d dist
+
+      # 6. Configure SSH
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.LIGHTSAIL_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.LIGHTSAIL_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      # 7. Create deployment directory
+      - name: Prepare server
+        env:
+          HOST: ${{ secrets.LIGHTSAIL_HOST }}
+          USER: ${{ secrets.LIGHTSAIL_USER }}
+          TARGET: ${{ secrets.LIGHTSAIL_TARGET }}
+        run: |
+          ssh -i ~/.ssh/id_ed25519 \
+            "$USER@$HOST" \
+            "mkdir -p '$TARGET'"
+
+      # 8. Deploy files to Lightsail
+      - name: Deploy to Lightsail
+        env:
+          HOST: ${{ secrets.LIGHTSAIL_HOST }}
+          USER: ${{ secrets.LIGHTSAIL_USER }}
+          TARGET: ${{ secrets.LIGHTSAIL_TARGET }}
+        run: |
+          rsync -az --delete \
+            --exclude='.user.ini' \
+            --exclude='.htaccess' \
+            -e "ssh -i $HOME/.ssh/id_ed25519 -o StrictHostKeyChecking=yes" \
+            dist/ "$USER@$HOST:$TARGET/"
+
+      # 9. Deployment completed
+      - name: Deployment success
+        run: echo "Astro deployment completed successfully!"
